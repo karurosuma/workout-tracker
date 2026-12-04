@@ -379,23 +379,23 @@
     .ex-delta .down { color: #ff453a; }
     .ex-body { display: none; }
     .ex-group.open .ex-body { display: block; }
-    #logList .accordion {
+    #fromList .accordion {
       border: 0.5px solid rgba(255, 255, 255, 0.14);
       border-radius: 12px;
       overflow: hidden;
     }
-    #logList .accordion .ex-group { border-bottom: 0.5px solid rgba(255, 255, 255, 0.14); background: transparent; }
-    #logList .accordion .ex-group:last-child { border-bottom: 0; }
-    #logList .accordion .ex-toggle {
+    #fromList .accordion .ex-group { border-bottom: 0.5px solid rgba(255, 255, 255, 0.14); background: transparent; }
+    #fromList .accordion .ex-group:last-child { border-bottom: 0; }
+    #fromList .accordion .ex-toggle {
       padding: 14px 16px;
       background: rgba(28, 28, 30, 0.35);
     }
-    #logList .accordion .ex-group.open > .ex-toggle {
+    #fromList .accordion .ex-group.open > .ex-toggle {
       background: rgba(255, 255, 255, 0.06);
       box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.1);
     }
-    #logList .accordion .ex-body { padding: 4px 16px 10px; }
-    #logList .accordion .ex-chevron { transition: transform 0.2s ease; }
+    #fromList .accordion .ex-body { padding: 12px 16px 4px; }
+    #fromList .accordion .ex-chevron { transition: transform 0.2s ease; }
     .muted { color: var(--muted); font-size: 13px; }
     .body-tabs {
       display: flex;
@@ -1612,7 +1612,7 @@
       var date = document.getElementById("sessionDate").value || today();
       var day = sets.filter(function (s) { return s.date === date; });
       document.getElementById("logList").innerHTML = day.length
-        ? groupedLog(day, date, first, { openLatest: true, time: true, desc: true, accordion: true })
+        ? groupedLog(day, date, first, { openLatest: true, time: true, desc: true })
         : "<div class=\"muted\">" + t("empty") + "</div>";
       var names = recentNames(sets);
       document.getElementById("chips").innerHTML = names.slice(0, 12).map(function (n) {
@@ -1839,16 +1839,18 @@
       }).join("");
       var rows = (lists[idx].exercises || []).map(function (n, i) {
         var last = lastWeightText(n);
-        return "<div class=\"list-ex\" style=\"margin-bottom:14px\"><div class=\"row\" style=\"margin-bottom:6px\"><b>" + htmlEscape(n) + "</b>" +
-          "<span class=\"muted\" data-last-for=\"" + htmlEscape(n) + "\" style=\"margin-left:auto\">" + htmlEscape(last) + "</span></div>" +
-          "<div class=\"row\">" +
+        return "<div class=\"ex-group" + (i === 0 ? " open" : "") + "\">" +
+          "<button type=\"button\" class=\"ex-toggle from-acc\"><span><b>" + htmlEscape(n) + "</b></span>" +
+          "<span class=\"ex-meta\"><span class=\"muted\" data-last-for=\"" + htmlEscape(n) + "\">" + htmlEscape(last) + "</span><span class=\"ex-chevron\"></span></span></button>" +
+          "<div class=\"ex-body\"><div class=\"row\">" +
           "<input data-lw=\"" + i + "\" placeholder=\"" + t("phWeight") + "\" inputmode=\"decimal\" />" +
           exerciseUnitSwitch(n) +
           "</div><div class=\"row\">" +
           "<input data-lr=\"" + i + "\" placeholder=\"" + t("phReps") + "\" inputmode=\"numeric\" />" +
-          "<button class=\"btn\" data-ll=\"" + i + "\" data-ln=\"" + htmlEscape(n) + "\" style=\"width:auto\">" + t("logOne") + "</button></div></div>";
-      }).join("") || "<div class=\"muted\">" + t("noExercises") + "</div>";
-      document.getElementById("fromList").innerHTML = "<select id=\"listPick\">" + opts + "</select>" + rows;
+          "<button type=\"button\" class=\"btn\" data-ll=\"" + i + "\" data-ln=\"" + htmlEscape(n) + "\" style=\"width:auto\">" + t("logOne") + "</button></div></div></div>";
+      }).join("");
+      document.getElementById("fromList").innerHTML = "<select id=\"listPick\">" + opts + "</select>" +
+        (rows ? "<div class=\"accordion\">" + rows + "</div>" : "<div class=\"muted\">" + t("noExercises") + "</div>");
     }
 
     var chartList = [];
@@ -2372,6 +2374,14 @@
     bind("fromList", "click", function (e) {
       var own = e.target.closest("[data-xu]");
       if (own) { setExerciseUnit(own.getAttribute("data-xn"), own.getAttribute("data-xu")); return; }
+      var head = e.target.closest(".from-acc");
+      if (head) {
+        var group = head.closest(".ex-group");
+        var wasOpen = group && group.classList.contains("open");
+        document.querySelectorAll("#fromList .ex-group").forEach(function (g) { g.classList.remove("open"); });
+        if (group && !wasOpen) group.classList.add("open");
+        return;
+      }
       var btn = e.target.closest("[data-ll]");
       if (!btn) return;
       var i = btn.getAttribute("data-ll");
