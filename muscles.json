@@ -734,7 +734,8 @@
       "面拉",
       "臉拉",
       "聳肩",
-      "斜方"
+      "斜方",
+      "upright row"
     ],
     "shoulders": [
       "shoulder",
@@ -753,7 +754,9 @@
       "前平舉",
       "後束",
       "面拉",
-      "臉拉"
+      "臉拉",
+      "upright row",
+      "側飛鳥"
     ],
     "biceps": [
       "bicep",
@@ -762,7 +765,8 @@
       "preacher",
       "curl",
       "彎舉",
-      "二頭"
+      "二頭",
+      "二頭上拉"
     ],
     "triceps": [
       "tricep",
@@ -793,7 +797,9 @@
       "旋轉",
       "擺盪",
       "swing",
-      "健腹"
+      "健腹",
+      "leg raise",
+      "woodchop"
     ],
     "quads": [
       "squat",
@@ -808,7 +814,8 @@
       "股四",
       "腿伸",
       "蹬腿",
-      "登階"
+      "登階",
+      "腿伸展"
     ],
     "hamstrings": [
       "leg curl",
@@ -835,7 +842,9 @@
       "蹬腿",
       "擺盪",
       "swing",
-      "髖"
+      "髖",
+      "abduction",
+      "adduction"
     ],
     "calves": [
       "calf",
