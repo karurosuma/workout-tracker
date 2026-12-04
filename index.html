@@ -1833,9 +1833,25 @@
     }
 
     function renderFromList() {
+      var host = document.getElementById("fromList");
+      if (!host) return;
+      var savedOpen = {};
+      var savedW = {};
+      var savedR = {};
+      var hadRows = !!host.querySelector(".ex-group");
+      host.querySelectorAll(".ex-group").forEach(function (g) {
+        var btn = g.querySelector("[data-ln]");
+        var key = btn ? btn.getAttribute("data-ln") : "";
+        if (!key) return;
+        if (g.classList.contains("open")) savedOpen[key] = 1;
+        var w = g.querySelector("[data-lw]");
+        var r = g.querySelector("[data-lr]");
+        if (w) savedW[key] = w.value;
+        if (r) savedR[key] = r.value;
+      });
       var lists = loadSched();
       if (!lists.length) {
-        document.getElementById("fromList").innerHTML = "<div class=\"muted\">" + (I18N[locale] || I18N.zh).noList + "</div>";
+        host.innerHTML = "<div class=\"muted\">" + (I18N[locale] || I18N.zh).noList + "</div>";
         return;
       }
       var idx = window.__li || 0;
@@ -1846,18 +1862,25 @@
       }).join("");
       var rows = (lists[idx].exercises || []).map(function (n, i) {
         var last = lastWeightText(n);
-        return "<div class=\"ex-group" + (i === 0 ? " open" : "") + "\">" +
-          "<button type=\"button\" class=\"ex-toggle from-acc\"><span><b>" + htmlEscape(n) + "</b></span>" +
-          "<span class=\"ex-meta\"><span class=\"muted\" data-last-for=\"" + htmlEscape(n) + "\">" + htmlEscape(last) + "</span><span class=\"ex-chevron\"></span></span></button>" +
+        var open = hadRows ? !!savedOpen[n] : i === 0;
+        var wv = Object.prototype.hasOwnProperty.call(savedW, n) ? savedW[n] : "";
+        var rv = Object.prototype.hasOwnProperty.call(savedR, n) ? savedR[n] : "";
+        return { n: n, i: i, last: last, open: open, wv: wv, rv: rv };
+      });
+      if (rows.length && !rows.some(function (row) { return row.open; })) rows[0].open = true;
+      var htmlRows = rows.map(function (row) {
+        return "<div class=\"ex-group" + (row.open ? " open" : "") + "\">" +
+          "<button type=\"button\" class=\"ex-toggle from-acc\"><span><b>" + htmlEscape(row.n) + "</b></span>" +
+          "<span class=\"ex-meta\"><span class=\"muted\" data-last-for=\"" + htmlEscape(row.n) + "\">" + htmlEscape(row.last) + "</span><span class=\"ex-chevron\"></span></span></button>" +
           "<div class=\"ex-body\"><div class=\"row\">" +
-          "<input data-lw=\"" + i + "\" placeholder=\"" + t("phWeight") + "\" inputmode=\"decimal\" />" +
-          exerciseUnitSwitch(n) +
+          "<input data-lw=\"" + row.i + "\" value=\"" + htmlEscape(row.wv) + "\" placeholder=\"" + t("phWeight") + "\" inputmode=\"decimal\" />" +
+          exerciseUnitSwitch(row.n) +
           "</div><div class=\"row\">" +
-          "<input data-lr=\"" + i + "\" placeholder=\"" + t("phReps") + "\" inputmode=\"numeric\" />" +
-          "<button type=\"button\" class=\"btn\" data-ll=\"" + i + "\" data-ln=\"" + htmlEscape(n) + "\" style=\"width:auto\">" + t("logOne") + "</button></div></div></div>";
+          "<input data-lr=\"" + row.i + "\" value=\"" + htmlEscape(row.rv) + "\" placeholder=\"" + t("phReps") + "\" inputmode=\"numeric\" />" +
+          "<button type=\"button\" class=\"btn\" data-ll=\"" + row.i + "\" data-ln=\"" + htmlEscape(row.n) + "\" style=\"width:auto\">" + t("logOne") + "</button></div></div></div>";
       }).join("");
-      document.getElementById("fromList").innerHTML = "<select id=\"listPick\">" + opts + "</select>" +
-        (rows ? "<div class=\"accordion\">" + rows + "</div>" : "<div class=\"muted\">" + t("noExercises") + "</div>");
+      host.innerHTML = "<select id=\"listPick\">" + opts + "</select>" +
+        (htmlRows ? "<div class=\"accordion\">" + htmlRows + "</div>" : "<div class=\"muted\">" + t("noExercises") + "</div>");
     }
 
     var chartList = [];
@@ -2414,7 +2437,7 @@
         createdAt: Date.now()
       });
       saveSets(sets);
-      w.value = ""; r.value = "";
+      r.value = "";
       render();
       notify(t("added"));
     });
