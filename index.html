@@ -379,6 +379,23 @@
     .ex-delta .down { color: #ff453a; }
     .ex-body { display: none; }
     .ex-group.open .ex-body { display: block; }
+    #logList .accordion {
+      border: 0.5px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #logList .accordion .ex-group { border-bottom: 0.5px solid rgba(255, 255, 255, 0.14); background: transparent; }
+    #logList .accordion .ex-group:last-child { border-bottom: 0; }
+    #logList .accordion .ex-toggle {
+      padding: 14px 16px;
+      background: rgba(28, 28, 30, 0.35);
+    }
+    #logList .accordion .ex-group.open > .ex-toggle {
+      background: rgba(255, 255, 255, 0.06);
+      box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.1);
+    }
+    #logList .accordion .ex-body { padding: 4px 16px 10px; }
+    #logList .accordion .ex-chevron { transition: transform 0.2s ease; }
     .muted { color: var(--muted); font-size: 13px; }
     .body-tabs {
       display: flex;
@@ -1595,7 +1612,7 @@
       var date = document.getElementById("sessionDate").value || today();
       var day = sets.filter(function (s) { return s.date === date; });
       document.getElementById("logList").innerHTML = day.length
-        ? groupedLog(day, date, first, { openLatest: true, time: true, desc: true })
+        ? groupedLog(day, date, first, { openLatest: true, time: true, desc: true, accordion: true })
         : "<div class=\"muted\">" + t("empty") + "</div>";
       var names = recentNames(sets);
       document.getElementById("chips").innerHTML = names.slice(0, 12).map(function (n) {
@@ -1648,7 +1665,7 @@
           return bb - aa;
         });
       }
-      return order.map(function (k) {
+      var html = order.map(function (k) {
         var rows = groups[k].slice();
         if (opts.desc) rows.sort(function (a, b) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
         var open = opts.openLatest ? k === latestKey : false;
@@ -1671,6 +1688,7 @@
           "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-meta\"><span class=\"muted\">" + rows.length + " " + t("setsWord") + "</span><span class=\"ex-chevron\"></span></span></button>" +
           "<div class=\"ex-body\">" + body + "</div></div>";
       }).join("");
+      return opts.accordion ? "<div class=\"accordion\">" + html + "</div>" : html;
     }
     function renderPerf() {
       var el = document.getElementById("perfDate");
