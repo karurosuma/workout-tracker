@@ -308,6 +308,16 @@
     .sched-row { justify-content: flex-start; }
     .sched-name { flex: 1; min-width: 0; }
     .sched-last { margin-left: auto; white-space: nowrap; }
+    .list-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .list-count { color: var(--muted); font-weight: 650; font-variant-numeric: tabular-nums; }
+    #page-lists .btn { width: auto; flex: 0 0 auto; white-space: nowrap; }
+    #page-lists > .back-settings { padding: 8px 14px; border-radius: 12px; }
+    #sched .row > .btn { align-self: stretch; min-height: 46px; padding: 0 16px; }
+    #sched .list-del { margin-left: auto; padding: 8px 12px; border-radius: 12px; }
+    #sched .ex-del {
+      flex: 0 0 32px; width: 32px; height: 32px; padding: 0;
+      border-radius: 10px; font-size: 18px; line-height: 1;
+    }
     .drag-handle {
       width: 28px;
       height: 28px;
@@ -1786,14 +1796,15 @@
           return "<div class=\"set sched-row\" data-list=\"" + i + "\"><button type=\"button\" class=\"drag-handle\" aria-label=\"Move\"></button><span class=\"sched-name\">" + label + "</span>" +
             (last ? "<span class=\"muted sched-last\" data-last-for=\"" + label + "\">" + htmlEscape(last) + "</span>" : "") +
             exerciseUnitSwitch(n) +
-            "<button class=\"btn-ghost\" data-sx=\"" + i + ":" + j + "\" style=\"width:auto;padding:6px 10px\">×</button></div>";
+            "<button type=\"button\" class=\"btn btn-ghost ex-del\" data-sx=\"" + i + ":" + j + "\">×</button></div>";
         }).join("") || "<div class=\"muted\">" + t("noExercises") + "</div>";
-        return "<div style=\"margin-bottom:16px\"><div class=\"row\" style=\"align-items:center\"><b>" + htmlEscape(item.name) + "</b>" +
-          "<button class=\"btn-ghost\" data-sl=\"" + i + "\" style=\"width:auto;padding:6px 10px\">" + t("deleteList") + "</button></div>" + rows +
-          "<div class=\"row\"><div class=\"suggest-wrap\" style=\"flex:1;min-width:0\"><input data-se=\"" + i + "\" placeholder=\"" + t("phExercise") + "\" autocomplete=\"off\" /><div class=\"suggest list-suggest hidden\"></div></div><button class=\"btn\" data-sa=\"" + i + "\" style=\"width:auto\">" + t("addItem") + "</button></div></div>";
+        var count = (item.exercises || []).length;
+        return "<div style=\"margin-bottom:16px\"><div class=\"list-head\"><b>" + htmlEscape(item.name) + "</b><span class=\"list-count\">" + count + "</span>" +
+          "<button type=\"button\" class=\"btn btn-ghost list-del\" data-sl=\"" + i + "\">" + t("deleteList") + "</button></div>" + rows +
+          "<div class=\"row\"><div class=\"suggest-wrap\" style=\"flex:1;min-width:0\"><input data-se=\"" + i + "\" placeholder=\"" + t("phExercise") + "\" autocomplete=\"off\" /><div class=\"suggest list-suggest hidden\"></div></div><button type=\"button\" class=\"btn\" data-sa=\"" + i + "\">" + t("addItem") + "</button></div></div>";
       }).join("");
       document.getElementById("sched").innerHTML = html +
-        "<div class=\"row\"><input id=\"newList\" placeholder=\"" + t("phList") + "\" /><button class=\"btn\" id=\"addList\" style=\"width:auto\">" + t("create") + "</button></div>";
+        "<div class=\"row\"><input id=\"newList\" placeholder=\"" + t("phList") + "\" /><button type=\"button\" class=\"btn\" id=\"addList\">" + t("create") + "</button></div>";
     }
 
     function renderFromList() {
