@@ -1537,20 +1537,23 @@
       });
     }
     function inRange(date) {
-      if (!date) return false;
+      var day = String(date || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
       if (chartRange === "custom") {
         var fromEl = document.getElementById("chartFrom");
         var toEl = document.getElementById("chartTo");
         var from = fromEl && fromEl.value;
         var to = toEl && toEl.value;
-        if (from && date < from) return false;
-        if (to && date > to) return false;
+        if (from && day < from) return false;
+        if (to && day > to) return false;
         return true;
       }
-      if (chartRange === "all") return true;
-      var days = Number(chartRange) || 90;
-      var cut = new Date(); cut.setDate(cut.getDate() - days);
-      return date >= localDay(cut);
+      var days = Number(chartRange) || 7;
+      var now = new Date();
+      var cut = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1));
+      var m = String(cut.getMonth() + 1).padStart(2, "0");
+      var d = String(cut.getDate()).padStart(2, "0");
+      return day >= cut.getFullYear() + "-" + m + "-" + d;
     }
     function localDay(d) {
       var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -1985,7 +1988,7 @@
           tooltip: { intersect: true, shared: false },
           grid: { borderColor: "rgba(255,255,255,0.08)" }
         });
-        chart.render();
+        chart.render().then(function () { try { chart.resize(); } catch (err) {} });
         chartList.push(chart);
       });
     }
@@ -2127,29 +2130,37 @@
       var box = document.getElementById("chartDates");
       if (box) box.classList.toggle("hidden", chartRange !== "custom");
     }
-    bind("chartRange", "click", function (e) {
-      var b = e.target.closest("[data-range]"); if (!b) return;
-      chartRange = b.getAttribute("data-range");
-      document.querySelectorAll("#chartRange button").forEach(function (x) { x.classList.toggle("active", x === b); });
+    var chartDateLock = false;
+    function applyChartRange(next) {
+      chartRange = next || "7";
+      document.querySelectorAll("#chartRange button").forEach(function (x) {
+        x.classList.toggle("active", x.getAttribute("data-range") === chartRange);
+      });
       syncChartDates();
-      if (chartRange !== "custom") {
+      safe(renderCharts);
+      safe(updateBodyMaps);
+    }
+    bind("chartRange", "click", function (e) {
+      var b = e.target.closest("[data-range]");
+      if (!b) return;
+      if (b.getAttribute("data-range") !== "custom") {
+        chartDateLock = true;
         var fromEl = document.getElementById("chartFrom");
         var toEl = document.getElementById("chartTo");
         if (fromEl) fromEl.value = "";
         if (toEl) toEl.value = "";
-        renderCharts(); updateBodyMaps();
+        chartDateLock = false;
       }
+      applyChartRange(b.getAttribute("data-range"));
     });
     function onChartDates() {
-      chartRange = "custom";
-      document.querySelectorAll("#chartRange button").forEach(function (x) {
-        x.classList.toggle("active", x.getAttribute("data-range") === "custom");
-      });
-      syncChartDates();
-      renderCharts(); updateBodyMaps();
+      if (chartDateLock) return;
+      applyChartRange("custom");
     }
     bind("chartFrom", "change", onChartDates);
     bind("chartTo", "change", onChartDates);
+    bind("chartFrom", "input", onChartDates);
+    bind("chartTo", "input", onChartDates);
     bind("genderSeg", "click", function (e) {
       var b = e.target.closest("[data-gender]"); if (!b) return;
       gender = b.getAttribute("data-gender");

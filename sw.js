@@ -1,4 +1,4 @@
-const CACHE = "workout-tracker-web-app-v291";
+const CACHE = "workout-tracker-web-app-v292";
 const PRECACHE = [
   "./",
   "./index.html",
