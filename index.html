@@ -396,7 +396,19 @@
       box-shadow: inset 0 -0.5px 0 rgba(255, 255, 255, 0.1);
     }
     #fromList .accordion .ex-body { padding: 12px 16px 4px; }
-    #fromList .accordion .ex-chevron { transition: transform 0.2s ease; }
+    #fromList .accordion .ex-toggle > span:first-child {
+      flex: 1 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    #fromList .accordion .ex-meta { flex: 0 0 auto; max-width: 58%; }
+    #fromList .accordion .ex-meta .muted {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     .muted { color: var(--muted); font-size: 13px; }
     .body-tabs {
       display: flex;
@@ -1793,7 +1805,9 @@
       return "<div class=\"seg ex-unit\"><button type=\"button\" data-xu=\"kg\" data-xn=\"" + enc + "\"" + (u === "kg" ? " class=\"active\"" : "") + ">kg</button><button type=\"button\" data-xu=\"lbs\" data-xn=\"" + enc + "\"" + (u === "lbs" ? " class=\"active\"" : "") + ">lbs</button></div>";
     }
     function lastWeightText(name) {
-      var w = lastWeightFor(name);
+      var dateEl = document.getElementById("sessionDate");
+      var day = (dateEl && dateEl.value) || today();
+      var w = lastWeightFor(name, day);
       return w == null ? "" : t("lastTime") + " " + fmtAs(w, unitFor(name));
     }
     function showListSuggest(input) {
@@ -2152,7 +2166,10 @@
     bind("exercise", "input", function () { updateLastHint(); showSuggest(); });
     bind("exercise", "focus", showSuggest);
     bind("exercise", "change", updateLastHint);
-    bind("sessionDate", "change", updateLastHint);
+    bind("sessionDate", "change", function () {
+      updateLastHint();
+      if (logMode === "list") renderFromList();
+    });
     function syncChartDates() {
       var box = document.getElementById("chartDates");
       if (box) box.classList.toggle("hidden", chartRange !== "custom");
