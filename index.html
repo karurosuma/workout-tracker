@@ -572,7 +572,21 @@
     .muscle-row.open td:first-child { color: var(--accent); }
     .muscle-detail td { text-align: left !important; color: var(--text) !important; font-weight: 500; padding-top: 0; }
     .muscle-ex { display: flex; justify-content: space-between; gap: 8px; padding: 4px 0 4px 10px; color: var(--muted); font-size: 13px; font-weight: 550; }
-    .muscle-ex b { color: var(--text); font-weight: 650; }
+    .photo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .photo-card {
+      display: flex; flex-direction: column; padding: 0; overflow: hidden;
+      background: #1c1c1e; color: var(--text); text-align: left;
+      border-radius: 16px; border: 2px solid transparent;
+    }
+    .photo-card.on { border-color: var(--accent); }
+    .photo-card img { width: 100%; aspect-ratio: 1; object-fit: cover; background: #e4e4e8; display: block; }
+    .photo-card b { display: block; padding: 8px 10px 10px; font-size: 14px; font-weight: 700; }
+    .chart-groups { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 12px; }
+    .chart-groups .chip { flex: 0 0 auto; }
+    .chart-dock { position: sticky; bottom: 8px; margin-top: 12px; z-index: 4; }
+    .photo-picked { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+    .photo-picked img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #e4e4e8; }
+    #logMode button { font-size: 14px; padding: 8px 4px; }
 
   </style>
 </head>
@@ -583,6 +597,7 @@
       <div class="seg" id="logMode">
         <button type="button" class="active" data-mode="add">新增</button>
         <button type="button" data-mode="list">從清單</button>
+        <button type="button" data-mode="chart">圖表</button>
       </div>
       <div id="pane-add">
         <div class="card">
@@ -614,6 +629,24 @@
       </div>
       <div id="pane-list" class="hidden">
         <div class="card" id="fromList"></div>
+      </div>
+      <div id="pane-chart" class="hidden">
+        <div class="chart-groups" id="chartGroups"></div>
+        <div class="photo-grid" id="photoGrid"></div>
+        <div class="card chart-dock hidden" id="chartDock">
+          <div class="photo-picked">
+            <img id="chartPreview" alt="" />
+            <div>
+              <b id="chartName"></b>
+              <div class="muted" id="chartLast"></div>
+            </div>
+          </div>
+          <div class="row">
+            <input id="chartWeight" inputmode="decimal" placeholder="60" />
+            <input id="chartReps" inputmode="numeric" placeholder="8" />
+          </div>
+          <button type="button" class="btn" id="chartAdd">新增組數</button>
+        </div>
       </div>
       <div class="card" style="margin-top:16px">
         <div class="muted" data-i18n-key="log" style="margin-bottom:8px">訓練日誌</div>

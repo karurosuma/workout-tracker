@@ -19,8 +19,8 @@
     var unit = localStorage.getItem("workout-tracker-web-app.unit") || "kg";
     var locale = localStorage.getItem("workout-tracker-web-app.locale") || "zh";
     var I18N = {
-        zh: { title: "記錄", perf: "表現", charts: "圖表", set: "設定", add: "新增", fromList: "從清單", date: "訓練日期", exercise: "動作", weight: "重量", reps: "次數", addSet: "新增組數", recent: "常用動作", log: "訓練日誌", empty: "尚無紀錄", noList: "尚無課表", noExercises: "尚無動作", noData: "尚無資料", gender: "性別", male: "男", female: "女", lang: "語言", unit: "單位", clear: "全部重設", lists: "課表", load: "Load", save: "Save", bestWeight: "最高重量", volume: "容量", range7: "7天", range14: "14天", range30: "30天", range90: "90天", rangeAll: "全部", rangeCustom: "自訂", todaySummaryTitle: "動作摘要", todaySummaryHint: "點一下看變化", compareLast: "上次", bodyFront: "正面", bodyBack: "背面", muscleSets: "肌群組數", setsWord: "組", partChest: "胸", partBack: "背", partTraps: "上背", partShoulders: "肩", partBiceps: "二頭", partTriceps: "三頭", partCore: "核心", partQuads: "股四", partHamstrings: "腿後", partGlutes: "臀", partCalves: "小腿", bodyUnmatched: "未對應：{names}", other: "其他", vol: "容量", sets: "組", chartsEmptyRange: "無資料", chartsFail: "圖表失敗", todayPieEmpty: "無資料", theme: "主題色", red: "紅", green: "綠", yellow: "黃", blue: "藍", orange: "橙", edit: "編輯", del: "刪", noDay: "這天沒有紀錄", exportJson: "匯出 JSON", back: "返回", deleteList: "刪清單", addItem: "加", create: "建立", logOne: "記", lastTime: "上次", justNow: "剛剛", minAgo: "{n} 分鐘前", hourAgo: "{n} 小時前", dayAgo: "{n} 天前", confirmClear: "重設全部紀錄？", phExercise: "臥推", phWeight: "重量", phReps: "次數", phList: "清單名稱", cancel: "取消", secGeneral: "一般", secData: "資料", secReset: "重設", file: "檔案", setsChart: "組數", loaded: "已載入", saved: "已儲存", added: "已新增一組", loadFail: "無法載入", pullUpdate: "下拉更新", releaseUpdate: "放開以更新", updating: "更新中", newBadge: "新", renameTitle: "改動作名稱", renameFrom: "目前名稱", renameTo: "新名稱", renameBtn: "全部更改", renamed: "已更改", updateTitle: "更新", updateBtn: "檢查更新", editLog: "編輯紀錄", expandAll: "全部展開", collapseAll: "全部收合" },
-        en: { title: "Log", perf: "Performance", charts: "Charts", set: "Settings", add: "Add", fromList: "From list", date: "Session date", exercise: "Exercise", weight: "Weight", reps: "Reps", addSet: "Add set", recent: "Recent", log: "Workout log", empty: "No records", noList: "No lists", noExercises: "No exercises", noData: "No data", gender: "Gender", male: "Male", female: "Female", lang: "Language", unit: "Units", clear: "Reset all", lists: "Lists", load: "Load", save: "Save", bestWeight: "Best weight", volume: "Volume", range7: "7 days", range14: "14 days", range30: "30 days", range90: "90 days", rangeAll: "All", rangeCustom: "Custom", todaySummaryTitle: "Exercise summary", todaySummaryHint: "Tap to see the change", compareLast: "vs last", bodyFront: "Front", bodyBack: "Back", muscleSets: "Sets by muscle", setsWord: "sets", partChest: "Chest", partBack: "Back", partTraps: "Traps", partShoulders: "Shoulders", partBiceps: "Biceps", partTriceps: "Triceps", partCore: "Core", partQuads: "Quads", partHamstrings: "Hamstrings", partGlutes: "Glutes", partCalves: "Calves", bodyUnmatched: "Unmatched: {names}", other: "Other", vol: "Volume", sets: "sets", chartsEmptyRange: "No data", chartsFail: "Chart failed", todayPieEmpty: "No data", theme: "Theme", red: "Red", green: "Green", yellow: "Yellow", blue: "Blue", orange: "Orange", edit: "Edit", del: "Delete", noDay: "No records this day", exportJson: "Export JSON", back: "Back", deleteList: "Delete list", addItem: "Add", create: "Create", logOne: "Log", lastTime: "Last", justNow: "Just now", minAgo: "{n} min ago", hourAgo: "{n} hr ago", dayAgo: "{n} days ago", confirmClear: "Reset all records?", phExercise: "Bench press", phWeight: "Weight", phReps: "Reps", phList: "List name", cancel: "Cancel", secGeneral: "General", secData: "Data", secReset: "Reset", file: "File", setsChart: "Sets", loaded: "Loaded", saved: "Saved", added: "Set added", loadFail: "Could not load", pullUpdate: "Pull to update", releaseUpdate: "Release to update", updating: "Updating", newBadge: "NEW", renameTitle: "Rename exercise", renameFrom: "Current name", renameTo: "New name", renameBtn: "Rename all", renamed: "Renamed", updateTitle: "Update", updateBtn: "Check for updates", editLog: "Edit log", expandAll: "Expand all", collapseAll: "Collapse all" }
+        zh: { title: "記錄", perf: "表現", charts: "圖表", set: "設定", add: "新增", fromList: "從清單", chartPick: "圖表", chartArms: "手臂", chartLegs: "腿", date: "訓練日期", exercise: "動作", weight: "重量", reps: "次數", addSet: "新增組數", recent: "常用動作", log: "訓練日誌", empty: "尚無紀錄", noList: "尚無課表", noExercises: "尚無動作", noData: "尚無資料", gender: "性別", male: "男", female: "女", lang: "語言", unit: "單位", clear: "全部重設", lists: "課表", load: "Load", save: "Save", bestWeight: "最高重量", volume: "容量", range7: "7天", range14: "14天", range30: "30天", range90: "90天", rangeAll: "全部", rangeCustom: "自訂", todaySummaryTitle: "動作摘要", todaySummaryHint: "點一下看變化", compareLast: "上次", bodyFront: "正面", bodyBack: "背面", muscleSets: "肌群組數", setsWord: "組", partChest: "胸", partBack: "背", partTraps: "上背", partShoulders: "肩", partBiceps: "二頭", partTriceps: "三頭", partCore: "核心", partQuads: "股四", partHamstrings: "腿後", partGlutes: "臀", partCalves: "小腿", bodyUnmatched: "未對應：{names}", other: "其他", vol: "容量", sets: "組", chartsEmptyRange: "無資料", chartsFail: "圖表失敗", todayPieEmpty: "無資料", theme: "主題色", red: "紅", green: "綠", yellow: "黃", blue: "藍", orange: "橙", edit: "編輯", del: "刪", noDay: "這天沒有紀錄", exportJson: "匯出 JSON", back: "返回", deleteList: "刪清單", addItem: "加", create: "建立", logOne: "記", lastTime: "上次", justNow: "剛剛", minAgo: "{n} 分鐘前", hourAgo: "{n} 小時前", dayAgo: "{n} 天前", confirmClear: "重設全部紀錄？", phExercise: "臥推", phWeight: "重量", phReps: "次數", phList: "清單名稱", cancel: "取消", secGeneral: "一般", secData: "資料", secReset: "重設", file: "檔案", setsChart: "組數", loaded: "已載入", saved: "已儲存", added: "已新增一組", loadFail: "無法載入", pullUpdate: "下拉更新", releaseUpdate: "放開以更新", updating: "更新中", newBadge: "新", renameTitle: "改動作名稱", renameFrom: "目前名稱", renameTo: "新名稱", renameBtn: "全部更改", renamed: "已更改", updateTitle: "更新", updateBtn: "檢查更新", editLog: "編輯紀錄", expandAll: "全部展開", collapseAll: "全部收合" },
+        en: { title: "Log", perf: "Performance", charts: "Charts", set: "Settings", add: "Add", fromList: "From list", chartPick: "Chart", chartArms: "Arms", chartLegs: "Legs", date: "Session date", exercise: "Exercise", weight: "Weight", reps: "Reps", addSet: "Add set", recent: "Recent", log: "Workout log", empty: "No records", noList: "No lists", noExercises: "No exercises", noData: "No data", gender: "Gender", male: "Male", female: "Female", lang: "Language", unit: "Units", clear: "Reset all", lists: "Lists", load: "Load", save: "Save", bestWeight: "Best weight", volume: "Volume", range7: "7 days", range14: "14 days", range30: "30 days", range90: "90 days", rangeAll: "All", rangeCustom: "Custom", todaySummaryTitle: "Exercise summary", todaySummaryHint: "Tap to see the change", compareLast: "vs last", bodyFront: "Front", bodyBack: "Back", muscleSets: "Sets by muscle", setsWord: "sets", partChest: "Chest", partBack: "Back", partTraps: "Traps", partShoulders: "Shoulders", partBiceps: "Biceps", partTriceps: "Triceps", partCore: "Core", partQuads: "Quads", partHamstrings: "Hamstrings", partGlutes: "Glutes", partCalves: "Calves", bodyUnmatched: "Unmatched: {names}", other: "Other", vol: "Volume", sets: "sets", chartsEmptyRange: "No data", chartsFail: "Chart failed", todayPieEmpty: "No data", theme: "Theme", red: "Red", green: "Green", yellow: "Yellow", blue: "Blue", orange: "Orange", edit: "Edit", del: "Delete", noDay: "No records this day", exportJson: "Export JSON", back: "Back", deleteList: "Delete list", addItem: "Add", create: "Create", logOne: "Log", lastTime: "Last", justNow: "Just now", minAgo: "{n} min ago", hourAgo: "{n} hr ago", dayAgo: "{n} days ago", confirmClear: "Reset all records?", phExercise: "Bench press", phWeight: "Weight", phReps: "Reps", phList: "List name", cancel: "Cancel", secGeneral: "General", secData: "Data", secReset: "Reset", file: "File", setsChart: "Sets", loaded: "Loaded", saved: "Saved", added: "Set added", loadFail: "Could not load", pullUpdate: "Pull to update", releaseUpdate: "Release to update", updating: "Updating", newBadge: "NEW", renameTitle: "Rename exercise", renameFrom: "Current name", renameTo: "New name", renameBtn: "Rename all", renamed: "Renamed", updateTitle: "Update", updateBtn: "Check for updates", editLog: "Edit log", expandAll: "Expand all", collapseAll: "Collapse all" }
     };
     function syncChrome() {
         var pack = I18N[locale] || I18N.zh;
@@ -42,7 +42,8 @@
             el.textContent = text; };
         syncChrome();
         document.querySelectorAll("#logMode button").forEach(function (b) {
-            b.textContent = b.getAttribute("data-mode") === "add" ? t.add : t.fromList;
+            var mode = b.getAttribute("data-mode");
+            b.textContent = mode === "list" ? t.fromList : mode === "chart" ? t.chartPick : t.add;
         });
         document.querySelectorAll(".tabs button").forEach(function (b) {
             var map = { log: t.title, perf: t.perf, charts: t.charts, set: t.set };
@@ -59,6 +60,9 @@
         if (saveIcon)
             saveIcon.setAttribute("aria-label", t.save);
         set("addBtn", t.addSet);
+        set("chartAdd", t.addSet);
+        if (document.getElementById("photoGrid"))
+            renderPhotoChart();
         set("loadBtn", t.load);
         set("saveBtn", t.save);
         set("clearBtn", t.clear);
@@ -1771,6 +1775,100 @@
                 renderSched();
         });
     });
+    var chartGroup = "back";
+    var chartPick = "";
+    var CHART_GROUPS = [
+        { id: "back", key: "partBack" },
+        { id: "chest", key: "partChest" },
+        { id: "shoulders", key: "partShoulders" },
+        { id: "arms", key: "chartArms" },
+        { id: "legs", key: "chartLegs" },
+        { id: "core", key: "partCore" }
+    ];
+    var PHOTO_CHART = [
+        { id: "pull-up", group: "back", zh: "引體向上", en: "Pull-up", src: "exercises/pull-up.jpg" },
+        { id: "lat-pulldown", group: "back", zh: "滑輪下拉", en: "Lat pulldown", src: "exercises/lat-pulldown.jpg" },
+        { id: "seated-row", group: "back", zh: "坐姿划船", en: "Seated row", src: "exercises/seated-row.jpg" },
+        { id: "barbell-row", group: "back", zh: "槓鈴划船", en: "Barbell row", src: "exercises/barbell-row.jpg" },
+        { id: "one-arm-row", group: "back", zh: "單臂划船", en: "One-arm row", src: "exercises/one-arm-row.jpg" },
+        { id: "shrug", group: "back", zh: "聳肩", en: "Shrug", src: "exercises/shrug.jpg" },
+        { id: "straight-arm", group: "back", zh: "直臂下拉", en: "Straight-arm pulldown", src: "exercises/straight-arm.jpg" },
+        { id: "face-pull", group: "back", zh: "面拉", en: "Face pull", src: "exercises/face-pull.jpg" },
+        { id: "bench-press", group: "chest", zh: "臥推", en: "Bench press", src: "exercises/bench-press.jpg" },
+        { id: "incline-press", group: "chest", zh: "上斜臥推", en: "Incline press", src: "exercises/incline-press.jpg" },
+        { id: "cable-fly", group: "chest", zh: "滑輪夾胸", en: "Cable fly", src: "exercises/cable-fly.jpg" },
+        { id: "dip", group: "chest", zh: "雙槓", en: "Dip", src: "exercises/dip.jpg" },
+        { id: "shoulder-press", group: "shoulders", zh: "肩推", en: "Shoulder press", src: "exercises/shoulder-press.jpg" },
+        { id: "lateral-raise", group: "shoulders", zh: "側平舉", en: "Lateral raise", src: "exercises/lateral-raise.jpg" },
+        { id: "curl", group: "arms", zh: "槓鈴彎舉", en: "Barbell curl", src: "exercises/curl.jpg" },
+        { id: "pushdown", group: "arms", zh: "三頭下壓", en: "Tricep pushdown", src: "exercises/pushdown.jpg" },
+        { id: "squat", group: "legs", zh: "深蹲", en: "Squat", src: "exercises/squat.jpg" },
+        { id: "leg-press", group: "legs", zh: "蹬腿", en: "Leg press", src: "exercises/leg-press.jpg" },
+        { id: "leg-curl", group: "legs", zh: "腿彎舉", en: "Leg curl", src: "exercises/leg-curl.jpg" },
+        { id: "rdl", group: "legs", zh: "羅馬尼亞硬舉", en: "Romanian deadlift", src: "exercises/rdl.jpg" },
+        { id: "crunch", group: "core", zh: "捲腹", en: "Crunch", src: "exercises/crunch.jpg" },
+        { id: "hip-thrust", group: "core", zh: "臀推", en: "Hip thrust", src: "exercises/hip-thrust.jpg" }
+    ];
+    function chartLabel(item) {
+        return locale === "en" ? item.en : item.zh;
+    }
+    function chartItem(id) {
+        for (var i = 0; i < PHOTO_CHART.length; i++)
+            if (PHOTO_CHART[i].id === id)
+                return PHOTO_CHART[i];
+        return null;
+    }
+    function syncChartDock() {
+        var dock = document.getElementById("chartDock");
+        var item = chartItem(chartPick);
+        if (!dock)
+            return;
+        dock.classList.toggle("hidden", !item);
+        if (!item)
+            return;
+        var label = chartLabel(item);
+        document.getElementById("chartName").textContent = label;
+        document.getElementById("chartPreview").setAttribute("src", item.src);
+        document.getElementById("chartLast").textContent = lastWeightText(label);
+    }
+    function renderPhotoChart() {
+        var groups = document.getElementById("chartGroups");
+        var grid = document.getElementById("photoGrid");
+        if (!groups || !grid)
+            return;
+        groups.innerHTML = CHART_GROUPS.map(function (group) {
+            return "<button type=\"button\" class=\"chip" + (group.id === chartGroup ? " on" : "") + "\" data-group=\"" + group.id + "\">" + escapeHtml(t(group.key)) + "</button>";
+        }).join("");
+        grid.innerHTML = PHOTO_CHART.filter(function (item) { return item.group === chartGroup; }).map(function (item) {
+            var label = chartLabel(item);
+            return "<button type=\"button\" class=\"photo-card" + (item.id === chartPick ? " on" : "") + "\" data-ex=\"" + item.id + "\"><img src=\"" + item.src + "\" alt=\"" + escapeHtml(label) + "\"><b>" + escapeHtml(label) + "</b></button>";
+        }).join("");
+        syncChartDock();
+    }
+    function commitSet(name, weightText, repsText) {
+        var exerciseName = String(name || "").trim();
+        var w = String(weightText || "").trim();
+        var r = String(repsText || "").trim();
+        if (!exerciseName || !w || !r)
+            return false;
+        var sets = loadSets();
+        sets.push({
+            id: "s" + Date.now(),
+            exercise: exerciseName,
+            weight: toKg(w),
+            reps: Number(r),
+            date: document.getElementById("sessionDate").value || today(),
+            createdAt: Date.now()
+        });
+        saveSets(sets);
+        var ex = document.getElementById("exercise");
+        if (ex)
+            ex.value = exerciseName;
+        updateLastHint();
+        render();
+        notify(t("added"));
+        return true;
+    }
     bind("logMode", "click", function (e) {
         var btn = e.target.closest("[data-mode]");
         if (!btn)
@@ -1779,28 +1877,44 @@
         document.querySelectorAll("#logMode button").forEach(function (b) { b.classList.toggle("active", b === btn); });
         document.getElementById("pane-add").classList.toggle("hidden", logMode !== "add");
         document.getElementById("pane-list").classList.toggle("hidden", logMode !== "list");
+        document.getElementById("pane-chart").classList.toggle("hidden", logMode !== "chart");
         if (logMode === "list")
             renderFromList();
+        if (logMode === "chart")
+            renderPhotoChart();
+    });
+    bind("chartGroups", "click", function (e) {
+        var btn = e.target.closest("[data-group]");
+        if (!btn)
+            return;
+        chartGroup = btn.getAttribute("data-group");
+        chartPick = "";
+        renderPhotoChart();
+    });
+    bind("photoGrid", "click", function (e) {
+        var card = e.target.closest("[data-ex]");
+        if (!card)
+            return;
+        chartPick = card.getAttribute("data-ex");
+        renderPhotoChart();
+        var field = document.getElementById("chartWeight");
+        if (field)
+            field.focus();
+    });
+    bind("chartAdd", "click", function () {
+        var item = chartItem(chartPick);
+        if (!item)
+            return;
+        var reps = document.getElementById("chartReps");
+        if (commitSet(chartLabel(item), document.getElementById("chartWeight").value, reps.value)) {
+            reps.value = "";
+            syncChartDock();
+        }
     });
     bind("addBtn", "click", function () {
-        var name = document.getElementById("exercise").value.trim();
-        var w = document.getElementById("weight").value.trim();
-        var r = document.getElementById("reps").value.trim();
-        if (!name || !w || !r)
-            return;
-        var sets = loadSets();
-        sets.push({
-            id: "s" + Date.now(),
-            exercise: name,
-            weight: toKg(w),
-            reps: Number(r),
-            date: document.getElementById("sessionDate").value || today(),
-            createdAt: Date.now()
-        });
-        saveSets(sets);
-        document.getElementById("reps").value = "";
-        render();
-        notify(t("added"));
+        var reps = document.getElementById("reps");
+        if (commitSet(document.getElementById("exercise").value, document.getElementById("weight").value, reps.value))
+            reps.value = "";
     });
     bind("clearExercise", "click", function () {
         var el = document.getElementById("exercise");
