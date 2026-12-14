@@ -75,7 +75,7 @@
     var chartMode: ChartMode = "weight";
     var logMode = "add";
 
-      var MUSCLE_DATA: MuscleData = {"exercises":{"直腿硬舉":["back","hamstrings","glutes"],"上胸推":["chest","shoulders"],"坐姿胸推":["chest"],"蝴蝶機夾胸":["chest"],"坐姿捲腹":["core"],"啞鈴二頭肌彎舉":["biceps"],"啞鈴跨身錘式彎舉":["biceps"],"啞鈴側飛鳥":["shoulders"],"啞鈴肩推":["shoulders"],"super high row":["back","traps"],"seated leg extension":["quads"],"側平舉夾胸機":["shoulders","chest"],"二頭肌上拉":["biceps"],"面拉":["traps","shoulders"],"坐式蹬腿機":["quads","glutes"],"腰部旋轉機":["core"],"lying leg curl machine":["hamstrings"],"肩推":["shoulders"],"isolated front lat pulldown machine":["back"],"3d multi abductor machine":["glutes"],"上斜槓鈴划船":["back"],"壺鈴擺盪":["glutes","hamstrings","core"],"seated leg curl":["hamstrings"],"坐姿划船":["back"],"三頭肌下壓":["triceps"],"滑輪下拉":["back"],"過頭三頭肌伸展":["triceps"],"bench press":["chest","shoulders","triceps"],"barbell bench press":["chest","shoulders","triceps"],"dumbbell bench press":["chest","shoulders","triceps"],"incline bench press":["chest","shoulders"],"decline bench press":["chest"],"chest press":["chest","shoulders","triceps"],"incline chest press":["chest","shoulders"],"pec deck":["chest"],"cable fly":["chest"],"dumbbell fly":["chest"],"push up":["chest","shoulders","triceps"],"dip":["chest","triceps"],"chest dip":["chest","triceps"],"pull up":["back","biceps"],"chin up":["back","biceps"],"lat pulldown":["back","biceps"],"wide grip lat pulldown":["back"],"close grip lat pulldown":["back","biceps"],"seated row":["back","biceps"],"cable row":["back"],"barbell row":["back","biceps"],"bent over row":["back","biceps"],"dumbbell row":["back","biceps"],"one arm row":["back","biceps"],"t bar row":["back"],"deadlift":["back","glutes","hamstrings"],"romanian deadlift":["back","hamstrings","glutes"],"straight leg deadlift":["back","hamstrings","glutes"],"good morning":["back","hamstrings","glutes"],"shrug":["traps"],"face pull":["traps","shoulders"],"pullover":["back","chest"],"overhead press":["shoulders","triceps"],"military press":["shoulders","triceps"],"shoulder press":["shoulders","triceps"],"dumbbell shoulder press":["shoulders","triceps"],"arnold press":["shoulders"],"lateral raise":["shoulders"],"front raise":["shoulders"],"rear delt fly":["shoulders","traps"],"reverse fly":["shoulders","traps"],"upright row":["shoulders","traps"],"bicep curl":["biceps"],"barbell curl":["biceps"],"dumbbell curl":["biceps"],"hammer curl":["biceps"],"preacher curl":["biceps"],"concentration curl":["biceps"],"cable curl":["biceps"],"incline curl":["biceps"],"tricep pushdown":["triceps"],"tricep extension":["triceps"],"overhead tricep extension":["triceps"],"skull crusher":["triceps"],"close grip bench press":["triceps","chest"],"tricep dip":["triceps","chest"],"kickback":["triceps"],"squat":["quads","glutes"],"back squat":["quads","glutes"],"front squat":["quads","glutes","core"],"goblet squat":["quads","glutes"],"hack squat":["quads","glutes"],"leg press":["quads","glutes"],"leg extension":["quads"],"lunge":["quads","glutes"],"walking lunge":["quads","glutes"],"bulgarian split squat":["quads","glutes"],"step up":["quads","glutes"],"leg curl":["hamstrings"],"lying leg curl":["hamstrings"],"hip thrust":["glutes","hamstrings"],"glute bridge":["glutes"],"cable kickback":["glutes"],"hip abduction":["glutes"],"hip adduction":["glutes"],"calf raise":["calves"],"seated calf raise":["calves"],"standing calf raise":["calves"],"plank":["core"],"crunch":["core"],"sit up":["core"],"leg raise":["core"],"hanging leg raise":["core"],"russian twist":["core"],"ab wheel":["core"],"cable crunch":["core"],"woodchop":["core"],"kettlebell swing":["glutes","hamstrings","core"],"臥推":["chest","shoulders","triceps"],"槓鈴臥推":["chest","shoulders","triceps"],"啞鈴臥推":["chest","shoulders","triceps"],"上斜臥推":["chest","shoulders"],"下斜臥推":["chest"],"胸推":["chest","shoulders","triceps"],"上斜胸推":["chest","shoulders"],"夾胸":["chest"],"滑輪夾胸":["chest"],"啞鈴飛鳥":["chest"],"伏地挺身":["chest","shoulders","triceps"],"雙槓":["chest","triceps"],"引體向上":["back","biceps"],"反手引體":["back","biceps"],"寬握下拉":["back"],"窄握下拉":["back","biceps"],"滑輪划船":["back"],"槓鈴划船":["back","biceps"],"俯身划船":["back","biceps"],"啞鈴划船":["back","biceps"],"單臂划船":["back","biceps"],"硬舉":["back","glutes","hamstrings"],"羅馬尼亞硬舉":["back","hamstrings","glutes"],"早安式":["back","hamstrings","glutes"],"聳肩":["traps"],"上拉":["back","chest"],"軍事推舉":["shoulders","triceps"],"阿諾肩推":["shoulders"],"側平舉":["shoulders"],"前平舉":["shoulders"],"後束飛鳥":["shoulders","traps"],"反向飛鳥":["shoulders","traps"],"直立划船":["shoulders","traps"],"二頭彎舉":["biceps"],"槓鈴彎舉":["biceps"],"啞鈴彎舉":["biceps"],"錘式彎舉":["biceps"],"牧師椅彎舉":["biceps"],"集中彎舉":["biceps"],"滑輪彎舉":["biceps"],"上斜彎舉":["biceps"],"三頭下壓":["triceps"],"三頭伸展":["triceps"],"過頭三頭伸展":["triceps"],"窄握臥推":["triceps","chest"],"三頭屈伸":["triceps"],"深蹲":["quads","glutes"],"背蹲":["quads","glutes"],"前蹲":["quads","glutes","core"],"高腳杯深蹲":["quads","glutes"],"哈克深蹲":["quads","glutes"],"腿推":["quads","glutes"],"蹬腿":["quads","glutes"],"腿伸展":["quads"],"弓步":["quads","glutes"],"行走弓步":["quads","glutes"],"保加利亞分腿蹲":["quads","glutes"],"登階":["quads","glutes"],"腿彎舉":["hamstrings"],"俯臥腿彎舉":["hamstrings"],"臀推":["glutes","hamstrings"],"臀橋":["glutes"],"滑輪後踢":["glutes"],"髖外展":["glutes"],"髖內收":["glutes"],"提踵":["calves"],"坐姿提踵":["calves"],"站姿提踵":["calves"],"平板支撐":["core"],"捲腹":["core"],"仰臥起坐":["core"],"抬腿":["core"],"懸垂抬腿":["core"],"俄羅斯轉體":["core"],"健腹輪":["core"],"滑輪捲腹":["core"],"伐木":["core"]},"keywords":{"chest":["bench","chest press","chest","pec","pec deck","flye","fly","push-up","pushup","push up","dip","臥推","胸推","夾胸","上胸","伏地挺身","飛鳥"],"back":["row","pull-up","pullup","pull up","pulldown","lat","deadlift","划船","引體","引体","下拉","硬舉","硬拉","pullover","high row","上拉"],"traps":["face pull","facepull","face-pull","shrug","trap","面拉","臉拉","聳肩","斜方","upright row"],"shoulders":["shoulder","ohp","overhead press","lateral","側飛","側平舉","front raise","rear delt","reverse fly","military","upright","肩推","推舉","前平舉","後束","面拉","臉拉","upright row","側飛鳥"],"biceps":["bicep","biceps","hammer curl","preacher","curl","彎舉","二頭","二頭上拉"],"triceps":["tricep","triceps","skull","pushdown","overhead extension","三頭","臂屈伸","下壓","過頭","伸展"],"core":["plank","crunch","abs","core","sit-up","situp","腹","核心","仰臥","平板","捲腹","卷腹","twist","旋轉","擺盪","swing","健腹","leg raise","woodchop"],"quads":["squat","lunge","leg press","leg extension","hack","bulgarian","深蹲","弓步","腿推","股四","腿伸","蹬腿","登階","腿伸展"],"hamstrings":["leg curl","hamstring","rdl","romanian","good morning","腿彎","腿後","腿后","硬舉","硬拉"],"glutes":["hip thrust","glute","kickback","abductor","臀","橋式","深蹲","硬舉","硬拉","蹬腿","擺盪","swing","髖","abduction","adduction"],"calves":["calf","calves","小腿","提踵"]}};
+      var MUSCLE_DATA: MuscleData = {"exercises":{"直腿硬舉":["back","hamstrings","glutes"],"高位划船":["back","traps"],"坐姿腿伸展":["quads"],"cable hammer curl":["biceps"],"槓桿划船":["back"],"坐姿勾腳":["calves"],"羅馬尼亞硬拉":["back","hamstrings","glutes"],"3D 臀外展機":["glutes"],"biceps curl":["biceps"],"二頭肌彎舉":["biceps"],"上胸推":["chest","shoulders"],"坐姿胸推":["chest"],"蝴蝶機夾胸":["chest"],"坐姿捲腹":["core"],"啞鈴二頭肌彎舉":["biceps"],"啞鈴跨身錘式彎舉":["biceps"],"啞鈴側飛鳥":["shoulders"],"啞鈴肩推":["shoulders"],"super high row":["back","traps"],"seated leg extension":["quads"],"側平舉夾胸機":["shoulders","chest"],"二頭肌上拉":["biceps"],"面拉":["traps","shoulders"],"坐式蹬腿機":["quads","glutes"],"腰部旋轉機":["core"],"lying leg curl machine":["hamstrings"],"肩推":["shoulders"],"isolated front lat pulldown machine":["back"],"3d multi abductor machine":["glutes"],"上斜槓鈴划船":["back"],"壺鈴擺盪":["glutes","hamstrings","core"],"seated leg curl":["hamstrings"],"坐姿划船":["back"],"三頭肌下壓":["triceps"],"滑輪下拉":["back"],"過頭三頭肌伸展":["triceps"],"bench press":["chest","shoulders","triceps"],"barbell bench press":["chest","shoulders","triceps"],"dumbbell bench press":["chest","shoulders","triceps"],"incline bench press":["chest","shoulders"],"decline bench press":["chest"],"chest press":["chest","shoulders","triceps"],"incline chest press":["chest","shoulders"],"pec deck":["chest"],"cable fly":["chest"],"dumbbell fly":["chest"],"push up":["chest","shoulders","triceps"],"dip":["chest","triceps"],"chest dip":["chest","triceps"],"pull up":["back","biceps"],"chin up":["back","biceps"],"lat pulldown":["back","biceps"],"wide grip lat pulldown":["back"],"close grip lat pulldown":["back","biceps"],"seated row":["back","biceps"],"cable row":["back"],"barbell row":["back","biceps"],"bent over row":["back","biceps"],"dumbbell row":["back","biceps"],"one arm row":["back","biceps"],"t bar row":["back"],"deadlift":["back","glutes","hamstrings"],"romanian deadlift":["back","hamstrings","glutes"],"straight leg deadlift":["back","hamstrings","glutes"],"good morning":["back","hamstrings","glutes"],"shrug":["traps"],"face pull":["traps","shoulders"],"pullover":["back","chest"],"overhead press":["shoulders","triceps"],"military press":["shoulders","triceps"],"shoulder press":["shoulders","triceps"],"dumbbell shoulder press":["shoulders","triceps"],"arnold press":["shoulders"],"lateral raise":["shoulders"],"front raise":["shoulders"],"rear delt fly":["shoulders","traps"],"reverse fly":["shoulders","traps"],"upright row":["shoulders","traps"],"bicep curl":["biceps"],"barbell curl":["biceps"],"dumbbell curl":["biceps"],"hammer curl":["biceps"],"preacher curl":["biceps"],"concentration curl":["biceps"],"cable curl":["biceps"],"incline curl":["biceps"],"tricep pushdown":["triceps"],"tricep extension":["triceps"],"overhead tricep extension":["triceps"],"skull crusher":["triceps"],"close grip bench press":["triceps","chest"],"tricep dip":["triceps","chest"],"kickback":["triceps"],"squat":["quads","glutes"],"back squat":["quads","glutes"],"front squat":["quads","glutes","core"],"goblet squat":["quads","glutes"],"hack squat":["quads","glutes"],"leg press":["quads","glutes"],"leg extension":["quads"],"lunge":["quads","glutes"],"walking lunge":["quads","glutes"],"bulgarian split squat":["quads","glutes"],"step up":["quads","glutes"],"leg curl":["hamstrings"],"lying leg curl":["hamstrings"],"hip thrust":["glutes","hamstrings"],"glute bridge":["glutes"],"cable kickback":["glutes"],"hip abduction":["glutes"],"hip adduction":["glutes"],"calf raise":["calves"],"seated calf raise":["calves"],"standing calf raise":["calves"],"plank":["core"],"crunch":["core"],"sit up":["core"],"leg raise":["core"],"hanging leg raise":["core"],"russian twist":["core"],"ab wheel":["core"],"cable crunch":["core"],"woodchop":["core"],"kettlebell swing":["glutes","hamstrings","core"],"臥推":["chest","shoulders","triceps"],"槓鈴臥推":["chest","shoulders","triceps"],"啞鈴臥推":["chest","shoulders","triceps"],"上斜臥推":["chest","shoulders"],"下斜臥推":["chest"],"胸推":["chest","shoulders","triceps"],"上斜胸推":["chest","shoulders"],"夾胸":["chest"],"滑輪夾胸":["chest"],"啞鈴飛鳥":["chest"],"伏地挺身":["chest","shoulders","triceps"],"雙槓":["chest","triceps"],"引體向上":["back","biceps"],"反手引體":["back","biceps"],"寬握下拉":["back"],"窄握下拉":["back","biceps"],"滑輪划船":["back"],"槓鈴划船":["back","biceps"],"俯身划船":["back","biceps"],"啞鈴划船":["back","biceps"],"單臂划船":["back","biceps"],"硬舉":["back","glutes","hamstrings"],"羅馬尼亞硬舉":["back","hamstrings","glutes"],"早安式":["back","hamstrings","glutes"],"聳肩":["traps"],"上拉":["back","chest"],"軍事推舉":["shoulders","triceps"],"阿諾肩推":["shoulders"],"側平舉":["shoulders"],"前平舉":["shoulders"],"後束飛鳥":["shoulders","traps"],"反向飛鳥":["shoulders","traps"],"直立划船":["shoulders","traps"],"二頭彎舉":["biceps"],"槓鈴彎舉":["biceps"],"啞鈴彎舉":["biceps"],"錘式彎舉":["biceps"],"牧師椅彎舉":["biceps"],"集中彎舉":["biceps"],"滑輪彎舉":["biceps"],"上斜彎舉":["biceps"],"三頭下壓":["triceps"],"三頭伸展":["triceps"],"過頭三頭伸展":["triceps"],"窄握臥推":["triceps","chest"],"三頭屈伸":["triceps"],"深蹲":["quads","glutes"],"背蹲":["quads","glutes"],"前蹲":["quads","glutes","core"],"高腳杯深蹲":["quads","glutes"],"哈克深蹲":["quads","glutes"],"腿推":["quads","glutes"],"蹬腿":["quads","glutes"],"腿伸展":["quads"],"弓步":["quads","glutes"],"行走弓步":["quads","glutes"],"保加利亞分腿蹲":["quads","glutes"],"登階":["quads","glutes"],"腿彎舉":["hamstrings"],"俯臥腿彎舉":["hamstrings"],"臀推":["glutes","hamstrings"],"臀橋":["glutes"],"滑輪後踢":["glutes"],"髖外展":["glutes"],"髖內收":["glutes"],"提踵":["calves"],"坐姿提踵":["calves"],"站姿提踵":["calves"],"平板支撐":["core"],"捲腹":["core"],"仰臥起坐":["core"],"抬腿":["core"],"懸垂抬腿":["core"],"俄羅斯轉體":["core"],"健腹輪":["core"],"滑輪捲腹":["core"],"伐木":["core"]},"keywords":{"chest":["bench","chest press","chest","pec","pec deck","flye","fly","push-up","pushup","push up","dip","臥推","胸推","夾胸","上胸","伏地挺身","飛鳥"],"back":["row","pull-up","pullup","pull up","pulldown","lat","deadlift","划船","引體","引体","下拉","硬舉","硬拉","pullover","high row","上拉"],"traps":["face pull","facepull","face-pull","shrug","trap","面拉","臉拉","聳肩","斜方","upright row"],"shoulders":["shoulder","ohp","overhead press","lateral","側飛","側平舉","front raise","rear delt","reverse fly","military","upright","肩推","推舉","前平舉","後束","面拉","臉拉","upright row","側飛鳥"],"biceps":["bicep","biceps","hammer curl","preacher","curl","彎舉","二頭","二頭上拉"],"triceps":["tricep","triceps","skull","pushdown","overhead extension","三頭","臂屈伸","下壓","過頭","伸展"],"core":["plank","crunch","abs","core","sit-up","situp","腹","核心","仰臥","平板","捲腹","卷腹","twist","旋轉","擺盪","swing","健腹","leg raise","woodchop"],"quads":["squat","lunge","leg press","leg extension","hack","bulgarian","深蹲","弓步","腿推","股四","腿伸","蹬腿","登階","腿伸展"],"hamstrings":["leg curl","hamstring","rdl","romanian","good morning","腿彎","腿後","腿后","硬舉","硬拉"],"glutes":["hip thrust","glute","kickback","abductor","臀","橋式","深蹲","硬舉","硬拉","蹬腿","擺盪","swing","髖","abduction","adduction"],"calves":["calf","calves","小腿","提踵"]}};
       var BODY_PARTS = [
         { id: "chest", label: "partChest" },
         { id: "back", label: "partBack" },
@@ -1515,42 +1515,54 @@
       });
     });
 
-    var chartGroup = "back";
+    var chartGroup = "chest";
     var chartPick = "";
     var CHART_GROUPS = [
-      { id: "back", key: "partBack" },
       { id: "chest", key: "partChest" },
+      { id: "back", key: "partBack" },
       { id: "shoulders", key: "partShoulders" },
       { id: "arms", key: "chartArms" },
       { id: "legs", key: "chartLegs" },
       { id: "core", key: "partCore" }
     ];
     var PHOTO_CHART = [
-      { id: "pull-up", group: "back", zh: "引體向上", en: "Pull-up", src: "exercises/pull-up.jpg" },
-      { id: "lat-pulldown", group: "back", zh: "滑輪下拉", en: "Lat pulldown", src: "exercises/lat-pulldown.jpg" },
-      { id: "seated-row", group: "back", zh: "坐姿划船", en: "Seated row", src: "exercises/seated-row.jpg" },
-      { id: "barbell-row", group: "back", zh: "槓鈴划船", en: "Barbell row", src: "exercises/barbell-row.jpg" },
-      { id: "one-arm-row", group: "back", zh: "單臂划船", en: "One-arm row", src: "exercises/one-arm-row.jpg" },
-      { id: "shrug", group: "back", zh: "聳肩", en: "Shrug", src: "exercises/shrug.jpg" },
-      { id: "straight-arm", group: "back", zh: "直臂下拉", en: "Straight-arm pulldown", src: "exercises/straight-arm.jpg" },
-      { id: "face-pull", group: "back", zh: "面拉", en: "Face pull", src: "exercises/face-pull.jpg" },
-      { id: "bench-press", group: "chest", zh: "臥推", en: "Bench press", src: "exercises/bench-press.jpg" },
-      { id: "incline-press", group: "chest", zh: "上斜臥推", en: "Incline press", src: "exercises/incline-press.jpg" },
-      { id: "cable-fly", group: "chest", zh: "滑輪夾胸", en: "Cable fly", src: "exercises/cable-fly.jpg" },
-      { id: "dip", group: "chest", zh: "雙槓", en: "Dip", src: "exercises/dip.jpg" },
-      { id: "shoulder-press", group: "shoulders", zh: "肩推", en: "Shoulder press", src: "exercises/shoulder-press.jpg" },
-      { id: "lateral-raise", group: "shoulders", zh: "側平舉", en: "Lateral raise", src: "exercises/lateral-raise.jpg" },
-      { id: "curl", group: "arms", zh: "槓鈴彎舉", en: "Barbell curl", src: "exercises/curl.jpg" },
-      { id: "pushdown", group: "arms", zh: "三頭下壓", en: "Tricep pushdown", src: "exercises/pushdown.jpg" },
-      { id: "squat", group: "legs", zh: "深蹲", en: "Squat", src: "exercises/squat.jpg" },
-      { id: "leg-press", group: "legs", zh: "蹬腿", en: "Leg press", src: "exercises/leg-press.jpg" },
-      { id: "leg-curl", group: "legs", zh: "腿彎舉", en: "Leg curl", src: "exercises/leg-curl.jpg" },
-      { id: "rdl", group: "legs", zh: "羅馬尼亞硬舉", en: "Romanian deadlift", src: "exercises/rdl.jpg" },
-      { id: "crunch", group: "core", zh: "捲腹", en: "Crunch", src: "exercises/crunch.jpg" },
-      { id: "hip-thrust", group: "core", zh: "臀推", en: "Hip thrust", src: "exercises/hip-thrust.jpg" }
+      { id: "incline-chest", group: "chest", name: "上胸推", zh: "上胸推", en: "上胸推", src: "exercises/incline-chest.jpg" },
+      { id: "seated-chest", group: "chest", name: "坐姿胸推", zh: "坐姿胸推", en: "坐姿胸推", src: "exercises/seated-chest.jpg" },
+      { id: "fly-raise", group: "chest", name: "側平舉夾胸機", zh: "側平舉夾胸機", en: "側平舉夾胸機", src: "exercises/fly-raise.jpg" },
+      { id: "pec-deck", group: "chest", name: "蝴蝶機夾胸", zh: "蝴蝶機夾胸", en: "蝴蝶機夾胸", src: "exercises/pec-deck.jpg" },
+      { id: "incline-barbell", group: "chest", name: "incline chest press", zh: "incline chest press", en: "incline chest press", src: "exercises/incline-barbell.jpg" },
+      { id: "lever-row", group: "back", name: "槓桿划船", zh: "槓桿划船", en: "槓桿划船", src: "exercises/lever-row.jpg" },
+      { id: "seated-row", group: "back", name: "坐姿划船", zh: "坐姿划船", en: "坐姿划船", src: "exercises/seated-row.jpg" },
+      { id: "lat-pulldown", group: "back", name: "滑輪下拉", zh: "滑輪下拉", en: "滑輪下拉", src: "exercises/lat-pulldown.jpg" },
+      { id: "high-row", group: "back", name: "高位划船", zh: "高位划船", en: "高位划船", src: "exercises/high-row.jpg" },
+      { id: "iso-pulldown", group: "back", name: "isolated front lat pulldown machine", zh: "isolated front lat pulldown machine", en: "isolated front lat pulldown machine", src: "exercises/iso-pulldown.jpg" },
+      { id: "incline-row", group: "back", name: "上斜槓鈴划船", zh: "上斜槓鈴划船", en: "上斜槓鈴划船", src: "exercises/incline-row.jpg" },
+      { id: "bent-row", group: "back", name: "俯身划船", zh: "俯身划船", en: "俯身划船", src: "exercises/bent-row.jpg" },
+      { id: "face-pull", group: "back", name: "面拉", zh: "面拉", en: "面拉", src: "exercises/face-pull.jpg" },
+      { id: "db-press", group: "shoulders", name: "啞鈴肩推", zh: "啞鈴肩推", en: "啞鈴肩推", src: "exercises/db-press.jpg" },
+      { id: "shoulder-machine", group: "shoulders", name: "肩推", zh: "肩推", en: "肩推", src: "exercises/shoulder-machine.jpg" },
+      { id: "lateral-raise", group: "shoulders", name: "啞鈴側飛鳥", zh: "啞鈴側飛鳥", en: "啞鈴側飛鳥", src: "exercises/lateral-raise.jpg" },
+      { id: "reverse-fly", group: "shoulders", name: "反向飛鳥", zh: "反向飛鳥", en: "反向飛鳥", src: "exercises/reverse-fly.jpg" },
+      { id: "db-curl", group: "arms", name: "啞鈴二頭肌彎舉", zh: "啞鈴二頭肌彎舉", en: "啞鈴二頭肌彎舉", src: "exercises/db-curl.jpg" },
+      { id: "curl", group: "arms", name: "二頭肌彎舉", zh: "二頭肌彎舉", en: "二頭肌彎舉", src: "exercises/db-curl.jpg" },
+      { id: "barbell-curl", group: "arms", name: "biceps curl", zh: "biceps curl", en: "biceps curl", src: "exercises/barbell-curl.jpg" },
+      { id: "hammer-cross", group: "arms", name: "啞鈴跨身錘式彎舉", zh: "啞鈴跨身錘式彎舉", en: "啞鈴跨身錘式彎舉", src: "exercises/hammer-cross.jpg" },
+      { id: "cable-hammer", group: "arms", name: "cable hammer curl", zh: "cable hammer curl", en: "cable hammer curl", src: "exercises/cable-hammer.jpg" },
+      { id: "pushdown", group: "arms", name: "三頭肌下壓", zh: "三頭肌下壓", en: "三頭肌下壓", src: "exercises/pushdown.jpg" },
+      { id: "oh-tricep", group: "arms", name: "過頭三頭肌伸展", zh: "過頭三頭肌伸展", en: "過頭三頭肌伸展", src: "exercises/oh-tricep.jpg" },
+      { id: "stiff-leg", group: "legs", name: "直腿硬舉", zh: "直腿硬舉", en: "直腿硬舉", src: "exercises/stiff-leg.jpg" },
+      { id: "rdl", group: "legs", name: "羅馬尼亞硬拉", zh: "羅馬尼亞硬拉", en: "羅馬尼亞硬拉", src: "exercises/rdl.jpg" },
+      { id: "leg-press", group: "legs", name: "leg press", zh: "leg press", en: "leg press", src: "exercises/leg-press.jpg" },
+      { id: "leg-curl", group: "legs", name: "俯臥腿彎舉", zh: "俯臥腿彎舉", en: "俯臥腿彎舉", src: "exercises/leg-curl.jpg" },
+      { id: "leg-extension", group: "legs", name: "坐姿腿伸展", zh: "坐姿腿伸展", en: "坐姿腿伸展", src: "exercises/leg-extension.jpg" },
+      { id: "seated-calf", group: "legs", name: "坐姿勾腳", zh: "坐姿勾腳", en: "坐姿勾腳", src: "exercises/seated-calf.jpg" },
+      { id: "abductor", group: "legs", name: "3D 臀外展機", zh: "3D 臀外展機", en: "3D 臀外展機", src: "exercises/abductor.jpg" },
+      { id: "swing", group: "legs", name: "壺鈴擺盪", zh: "壺鈴擺盪", en: "壺鈴擺盪", src: "exercises/swing.jpg" },
+      { id: "seated-crunch", group: "core", name: "坐姿捲腹", zh: "坐姿捲腹", en: "坐姿捲腹", src: "exercises/seated-crunch.jpg" },
+      { id: "torso-rotation", group: "core", name: "腰部旋轉機", zh: "腰部旋轉機", en: "腰部旋轉機", src: "exercises/torso-rotation.jpg" }
     ];
-    function chartLabel(item?: { zh: string; en: string }) {
-      return locale === "en" ? item.en : item.zh;
+    function chartLabel(item?: { name: string; zh: string; en: string }) {
+      return item.name || (locale === "en" ? item.en : item.zh);
     }
     function chartItem(id?: string) {
       for (var i = 0; i < PHOTO_CHART.length; i++) if (PHOTO_CHART[i].id === id) return PHOTO_CHART[i];
@@ -1565,7 +1577,7 @@
       var label = chartLabel(item);
       document.getElementById("chartName").textContent = label;
       document.getElementById("chartPreview").setAttribute("src", item.src);
-      document.getElementById("chartLast").textContent = lastWeightText(label);
+      document.getElementById("chartLast").textContent = lastWeightText(item.name || label);
     }
     function renderPhotoChart() {
       var groups = document.getElementById("chartGroups");
@@ -1574,7 +1586,7 @@
       groups.innerHTML = CHART_GROUPS.map(function (group?: { id: string; key: string }) {
         return "<button type=\"button\" class=\"chip" + (group.id === chartGroup ? " on" : "") + "\" data-group=\"" + group.id + "\">" + escapeHtml(t(group.key)) + "</button>";
       }).join("");
-      grid.innerHTML = PHOTO_CHART.filter(function (item?: { group: string }) { return item.group === chartGroup; }).map(function (item?: { id: string; zh: string; en: string; src: string }) {
+      grid.innerHTML = PHOTO_CHART.filter(function (item?: { group: string }) { return item.group === chartGroup; }).map(function (item?: { id: string; name: string; zh: string; en: string; src: string }) {
         var label = chartLabel(item);
         return "<button type=\"button\" class=\"photo-card" + (item.id === chartPick ? " on" : "") + "\" data-ex=\"" + item.id + "\"><img src=\"" + item.src + "\" alt=\"" + escapeHtml(label) + "\"><b>" + escapeHtml(label) + "</b></button>";
       }).join("");
@@ -1633,7 +1645,7 @@
       var item = chartItem(chartPick);
       if (!item) return;
       var reps = document.getElementById("chartReps");
-      if (commitSet(chartLabel(item), document.getElementById("chartWeight").value, reps.value)) {
+      if (commitSet(item.name || chartLabel(item), document.getElementById("chartWeight").value, reps.value)) {
         reps.value = "";
         syncChartDock();
       }
