@@ -1469,7 +1469,7 @@
         var n = values.length;
         if (!n)
             return "";
-        var W = 360, H = 200, L = 40, R = 10, T = 14, B = 46;
+        var W = 360, H = 220, L = 40, R = 12, T = 14, B = 64;
         var iw = W - L - R, ih = H - T - B;
         var max = 0;
         for (var i = 0; i < n; i++)
@@ -1487,8 +1487,8 @@
             line += (p ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
             dots += "<circle cx=\"" + x.toFixed(1) + "\" cy=\"" + y.toFixed(1) + "\" r=\"3.2\"><title>" + keys[p].slice(5) + " · " + values[p] + "</title></circle>";
         }
-        var base = (T + ih).toFixed(1);
-        var area = line + "L" + X(n - 1).toFixed(1) + " " + base + "L" + X(0).toFixed(1) + " " + base + "Z";
+        var base = T + ih;
+        var area = line + "L" + X(n - 1).toFixed(1) + " " + base.toFixed(1) + "L" + X(0).toFixed(1) + " " + base.toFixed(1) + "Z";
         var grid = "";
         for (var g = 0; g < 3; g++) {
             var val = max * (1 - g / 2);
@@ -1497,17 +1497,29 @@
             grid += "<line x1=\"" + L + "\" y1=\"" + gy.toFixed(1) + "\" x2=\"" + (W - R) + "\" y2=\"" + gy.toFixed(1) + "\" stroke=\"rgba(255,255,255,0.08)\"/>";
             grid += "<text x=\"" + (L - 6) + "\" y=\"" + (gy + 4).toFixed(1) + "\" text-anchor=\"end\">" + label + "</text>";
         }
-        var step = Math.ceil(n / 6);
+        var ticks = "";
+        for (var t = 0; t < n; t++) {
+            var tx = X(t).toFixed(1);
+            ticks += "<line x1=\"" + tx + "\" y1=\"" + base.toFixed(1) + "\" x2=\"" + tx + "\" y2=\"" + (base + 5).toFixed(1) + "\" stroke=\"rgba(255,255,255,0.35)\"/>";
+        }
+        var marks = [];
+        var step = n <= 8 ? 1 : Math.ceil((n - 1) / 6);
+        for (var k = 0; k < n; k += step)
+            marks.push(k);
+        if (marks[marks.length - 1] !== n - 1)
+            marks.push(n - 1);
         var labels = "";
-        for (var k = 0; k < n; k += step) {
-            var lx = X(k);
-            var ly = T + ih + 16;
-            labels += "<text x=\"0\" y=\"0\" text-anchor=\"end\" transform=\"translate(" + lx.toFixed(1) + " " + ly.toFixed(1) + ") rotate(-40)\">" + keys[k].slice(5) + "</text>";
+        for (var m = 0; m < marks.length; m++) {
+            var lx = X(marks[m]);
+            var ly = base + 14;
+            var xPos = lx.toFixed(1);
+            var yPos = ly.toFixed(1);
+            labels += "<text x=\"" + xPos + "\" y=\"" + yPos + "\" text-anchor=\"middle\" transform=\"rotate(-40 " + xPos + " " + yPos + ")\">" + keys[marks[m]].slice(5) + "</text>";
         }
         var grad = "ag" + gid;
         return "<svg class=\"area-chart\" viewBox=\"0 0 " + W + " " + H + "\" role=\"img\">" +
             "<defs><linearGradient id=\"" + grad + "\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent)\" stop-opacity=\"0.55\"/><stop offset=\"1\" stop-color=\"var(--accent)\" stop-opacity=\"0.02\"/></linearGradient></defs>" +
-            grid +
+            grid + ticks +
             "<path d=\"" + area + "\" fill=\"url(#" + grad + ")\"/>" +
             "<path d=\"" + line + "\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\"/>" +
             "<g fill=\"var(--accent)\">" + dots + "</g>" +
