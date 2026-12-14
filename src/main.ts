@@ -22,13 +22,23 @@
       zh: { title: "記錄", perf: "表現", charts: "圖表", set: "設定", add: "新增", fromList: "從清單", date: "訓練日期", exercise: "動作", weight: "重量", reps: "次數", addSet: "新增組數", recent: "常用動作", log: "訓練日誌", empty: "尚無紀錄", noList: "尚無課表", noExercises: "尚無動作", noData: "尚無資料", gender: "性別", male: "男", female: "女", lang: "語言", unit: "單位", clear: "全部重設", lists: "課表", load: "Load", save: "Save", bestWeight: "最高重量", volume: "容量", range7: "7天", range14: "14天", range30: "30天", range90: "90天", rangeAll: "全部", rangeCustom: "自訂", todaySummaryTitle: "動作摘要", todaySummaryHint: "點一下看變化", compareLast: "上次", bodyFront: "正面", bodyBack: "背面", muscleSets: "肌群組數", setsWord: "組", partChest: "胸", partBack: "背", partTraps: "上背", partShoulders: "肩", partBiceps: "二頭", partTriceps: "三頭", partCore: "核心", partQuads: "股四", partHamstrings: "腿後", partGlutes: "臀", partCalves: "小腿", bodyUnmatched: "未對應：{names}", other: "其他", vol: "容量", sets: "組", chartsEmptyRange: "無資料", chartsFail: "圖表失敗", todayPieEmpty: "無資料", theme: "主題色", red: "紅", green: "綠", yellow: "黃", blue: "藍", orange: "橙", edit: "編輯", del: "刪", noDay: "這天沒有紀錄", exportJson: "匯出 JSON", back: "返回", deleteList: "刪清單", addItem: "加", create: "建立", logOne: "記", lastTime: "上次", justNow: "剛剛", minAgo: "{n} 分鐘前", hourAgo: "{n} 小時前", dayAgo: "{n} 天前", confirmClear: "重設全部紀錄？", phExercise: "臥推", phWeight: "重量", phReps: "次數", phList: "清單名稱", cancel: "取消", secGeneral: "一般", secData: "資料", secReset: "重設", file: "檔案", setsChart: "組數", loaded: "已載入", saved: "已儲存", added: "已新增一組", loadFail: "無法載入", pullUpdate: "下拉更新", releaseUpdate: "放開以更新", updating: "更新中", newBadge: "新", renameTitle: "改動作名稱", renameFrom: "目前名稱", renameTo: "新名稱", renameBtn: "全部更改", renamed: "已更改", updateTitle: "更新", updateBtn: "檢查更新", editLog: "編輯紀錄", expandAll: "全部展開", collapseAll: "全部收合" },
       en: { title: "Log", perf: "Performance", charts: "Charts", set: "Settings", add: "Add", fromList: "From list", date: "Session date", exercise: "Exercise", weight: "Weight", reps: "Reps", addSet: "Add set", recent: "Recent", log: "Workout log", empty: "No records", noList: "No lists", noExercises: "No exercises", noData: "No data", gender: "Gender", male: "Male", female: "Female", lang: "Language", unit: "Units", clear: "Reset all", lists: "Lists", load: "Load", save: "Save", bestWeight: "Best weight", volume: "Volume", range7: "7 days", range14: "14 days", range30: "30 days", range90: "90 days", rangeAll: "All", rangeCustom: "Custom", todaySummaryTitle: "Exercise summary", todaySummaryHint: "Tap to see the change", compareLast: "vs last", bodyFront: "Front", bodyBack: "Back", muscleSets: "Sets by muscle", setsWord: "sets", partChest: "Chest", partBack: "Back", partTraps: "Traps", partShoulders: "Shoulders", partBiceps: "Biceps", partTriceps: "Triceps", partCore: "Core", partQuads: "Quads", partHamstrings: "Hamstrings", partGlutes: "Glutes", partCalves: "Calves", bodyUnmatched: "Unmatched: {names}", other: "Other", vol: "Volume", sets: "sets", chartsEmptyRange: "No data", chartsFail: "Chart failed", todayPieEmpty: "No data", theme: "Theme", red: "Red", green: "Green", yellow: "Yellow", blue: "Blue", orange: "Orange", edit: "Edit", del: "Delete", noDay: "No records this day", exportJson: "Export JSON", back: "Back", deleteList: "Delete list", addItem: "Add", create: "Create", logOne: "Log", lastTime: "Last", justNow: "Just now", minAgo: "{n} min ago", hourAgo: "{n} hr ago", dayAgo: "{n} days ago", confirmClear: "Reset all records?", phExercise: "Bench press", phWeight: "Weight", phReps: "Reps", phList: "List name", cancel: "Cancel", secGeneral: "General", secData: "Data", secReset: "Reset", file: "File", setsChart: "Sets", loaded: "Loaded", saved: "Saved", added: "Set added", loadFail: "Could not load", pullUpdate: "Pull to update", releaseUpdate: "Release to update", updating: "Updating", newBadge: "NEW", renameTitle: "Rename exercise", renameFrom: "Current name", renameTo: "New name", renameBtn: "Rename all", renamed: "Renamed", updateTitle: "Update", updateBtn: "Check for updates", editLog: "Edit log", expandAll: "Expand all", collapseAll: "Collapse all" }
     };
+    function syncChrome() {
+      var pack = I18N[locale] || I18N.zh;
+      var active = document.querySelector(".page.active");
+      var pageId = active ? active.id.replace("page-", "") : "log";
+      var titles = { log: pack.title, perf: pack.perf, charts: pack.charts, set: pack.set, lists: pack.lists, rename: pack.renameTitle, records: pack.editLog };
+      var title = document.getElementById("title");
+      if (title) title.textContent = titles[pageId] || pack.title;
+      var saveIcon = document.getElementById("titleSave");
+      if (saveIcon) {
+        saveIcon.classList.toggle("hidden", pageId !== "log");
+        saveIcon.setAttribute("aria-label", pack.save);
+      }
+    }
     function applyLang() {
       var t = I18N[locale] || I18N.zh;
       var set = function (id?: any, text?: any) { var el = document.getElementById(id); if (el) el.textContent = text; };
-      var active = document.querySelector(".page.active");
-      var pageId = active ? active.id.replace("page-", "") : "log";
-      var titles = { log: t.title, perf: t.perf, charts: t.charts, set: t.set, lists: t.lists, rename: t.renameTitle, records: t.editLog };
-      set("title", titles[pageId] || t.title);
+      syncChrome();
       document.querySelectorAll("#logMode button").forEach(function (b?: any) {
         b.textContent = b.getAttribute("data-mode") === "add" ? t.add : t.fromList;
       });
@@ -43,10 +53,7 @@
         }
       });
       var saveIcon = document.getElementById("titleSave");
-      if (saveIcon) {
-        saveIcon.classList.toggle("hidden", pageId !== "log");
-        saveIcon.setAttribute("aria-label", t.save);
-      }
+      if (saveIcon) saveIcon.setAttribute("aria-label", t.save);
       set("addBtn", t.addSet);
       set("loadBtn", t.load);
       set("saveBtn", t.save);
@@ -220,7 +227,6 @@
           var sr = stage.getBoundingClientRect();
           if (!sr.width || !sr.height) return;
           svg.setAttribute("viewBox", "0 0 " + sr.width + " " + sr.height);
-          svg.innerHTML = "";
           var regions = {};
           art.querySelectorAll(".body-region").forEach(function (node?: any) {
             var id = node.getAttribute("data-part");
@@ -256,6 +262,7 @@
             }
             items.forEach(function (item?: any) { item.label.style.top = item.y + "px"; });
           });
+          var markup = "";
           stage.querySelectorAll(".body-pct").forEach(function (label?: any) {
             var id = label.getAttribute("data-part");
             var boxes = regions[id];
@@ -273,19 +280,13 @@
             });
             if (!best) return;
             var elbow = onLeft ? Math.min(best.x - 6, lx + 10) : Math.max(best.x + 6, lx - 10);
-            var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-            path.setAttribute("d", "M" + best.x + " " + best.y + " L" + elbow + " " + best.y + " L" + lx + " " + ly);
-            path.setAttribute("fill", "none");
-            path.setAttribute("stroke", label.classList.contains("on") ? "rgba(255,255,255,0.72)" : "#6d6d72");
-            path.setAttribute("stroke-width", "1.4");
-            svg.appendChild(path);
-            var mark = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-            mark.setAttribute("cx", best.x);
-            mark.setAttribute("cy", best.y);
-            mark.setAttribute("r", "3.5");
-            mark.setAttribute("fill", label.classList.contains("on") ? "rgba(255,255,255,0.85)" : "#6d6d72");
-            svg.appendChild(mark);
+            var on = label.classList.contains("on");
+            var stroke = on ? "rgba(255,255,255,0.72)" : "#6d6d72";
+            var fill = on ? "rgba(255,255,255,0.85)" : "#6d6d72";
+            markup += "<path d=\"M" + best.x + " " + best.y + " L" + elbow + " " + best.y + " L" + lx + " " + ly + "\" fill=\"none\" stroke=\"" + stroke + "\" stroke-width=\"1.4\"/>";
+            markup += "<circle cx=\"" + best.x + "\" cy=\"" + best.y + "\" r=\"3.5\" fill=\"" + fill + "\"/>";
           });
+          svg.innerHTML = markup;
         });
         if (pending) setTimeout(function () { layoutBodyLines(root); }, 150);
       }
@@ -1312,6 +1313,39 @@
         "<g fill=\"var(--accent)\">" + dots + "</g>" +
         labels + "</svg>";
     }
+    var chartBy = {};
+    var chartView = "";
+    var chartObs = null;
+    function drawSlot(slot?: any) {
+      if (!slot || slot.getAttribute("data-drawn") === chartView) return;
+      var name = slot.getAttribute("data-ex");
+      var pts = chartBy[name];
+      if (!pts) return;
+      slot.innerHTML = areaSvg(seriesFor(pts, chartMode), slot.getAttribute("data-i"));
+      slot.setAttribute("data-drawn", chartView);
+    }
+    function drawVisibleSlots(rootEl?: any) {
+      var scroller = document.querySelector(".pages");
+      var sr = scroller ? scroller.getBoundingClientRect() : null;
+      var limitTop = sr ? sr.top - 700 : -700;
+      var limitBot = sr ? sr.bottom + 700 : window.innerHeight + 700;
+      var slots = rootEl.querySelectorAll(".chart-slot");
+      for (var i = 0; i < slots.length; i++) {
+        var box = slots[i].getBoundingClientRect();
+        if (box.bottom >= limitTop && box.top <= limitBot) drawSlot(slots[i]);
+      }
+    }
+    function watchCharts(rootEl?: any) {
+      if (!chartObs && typeof IntersectionObserver === "function") {
+        var scroller = document.querySelector(".pages");
+        chartObs = new IntersectionObserver(function (entries?: any) {
+          for (var i = 0; i < entries.length; i++) if (entries[i].isIntersecting) drawSlot(entries[i].target);
+        }, { root: scroller, rootMargin: "700px 0px" });
+      }
+      if (!chartObs) { drawVisibleSlots(rootEl); return; }
+      var slots = rootEl.querySelectorAll(".chart-slot");
+      for (var i = 0; i < slots.length; i++) chartObs.observe(slots[i]);
+    }
     function renderCharts() {
       var el = document.getElementById("charts");
       if (!el) return;
@@ -1332,16 +1366,29 @@
         by[name].push(sets[j]);
       }
       order.sort();
+      chartBy = by;
+      chartView = viewKey;
       var head = document.getElementById("chartsHead");
       if (head) head.textContent = t(chartMode === "volume" ? "volume" : chartMode === "sets" ? "setsChart" : "bestWeight");
+      var namesKey = order.join("\n");
       if (!order.length) {
+        if (chartObs) chartObs.disconnect();
         el.innerHTML = "<div class=\"card\"><div class=\"muted\">" + t("noData") + "</div></div>";
+        el.setAttribute("data-names", "");
+      } else if (el.getAttribute("data-names") === namesKey) {
+        var slots = el.querySelectorAll(".chart-slot");
+        for (var s = 0; s < slots.length; s++) slots[s].removeAttribute("data-drawn");
+        drawVisibleSlots(el);
       } else {
+        if (chartObs) chartObs.disconnect();
         var html = "";
         for (var c = 0; c < order.length; c++) {
-          html += "<div class=\"card\"><div class=\"chart-title\">" + escapeHtml(order[c]) + "</div>" + areaSvg(seriesFor(by[order[c]], chartMode), c) + "</div>";
+          html += "<div class=\"card\"><div class=\"chart-title\">" + escapeHtml(order[c]) + "</div><div class=\"chart-slot\" data-i=\"" + c + "\" data-ex=\"" + escapeHtml(order[c]) + "\"></div></div>";
         }
         el.innerHTML = html;
+        el.setAttribute("data-names", namesKey);
+        watchCharts(el);
+        drawVisibleSlots(el);
       }
       el.setAttribute("data-stamp", viewKey);
       var muscleKey = dataKey + "|" + locale;
@@ -1373,8 +1420,8 @@
         document.querySelectorAll(".tabs button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
         document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === "page-" + page); });
         var scroller = document.querySelector(".pages");
-        if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
-        applyLang();
+        if (scroller) scroller.scrollTop = 0;
+        syncChrome();
         if (page === "log") renderLog();
         if (page === "perf") {
           renderPerf();
@@ -1814,13 +1861,13 @@
       document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === pageId); });
       var scroller = document.querySelector(".pages");
       if (scroller) scroller.scrollTop = 0;
-      applyLang();
+      syncChrome();
     }
     function closeNested() {
       document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === "page-set"); });
       var scroller = document.querySelector(".pages");
       if (scroller) scroller.scrollTop = 0;
-      applyLang();
+      syncChrome();
     }
     bind("openLists", "click", function () {
       openNested("page-lists");
@@ -1895,7 +1942,6 @@
       try { localStorage.setItem("workout-tracker-web-app.locale", locale); } catch (err) {}
       applyLang();
       render();
-      applyLang();
     });
 
     var toastTimer = 0;
