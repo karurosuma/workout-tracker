@@ -44,6 +44,19 @@ export interface SetIndex {
   names: string[];
 }
 
+export interface ChartPoint {
+  keys: string[];
+  values: number[];
+}
+
+export interface LogOptions {
+  openLatest?: boolean;
+  time?: boolean;
+  desc?: boolean;
+  compare?: boolean;
+  accordion?: boolean;
+}
+
 export interface MuscleData {
   exercises: Record<string, string[]>;
   keywords: Record<string, string[]>;

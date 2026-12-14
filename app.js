@@ -1861,7 +1861,7 @@
         var b = e.target.closest("[data-gender]");
         if (!b)
             return;
-        gender = b.getAttribute("data-gender");
+        gender = (b.getAttribute("data-gender") || "male");
         localStorage.setItem("workout-tracker-web-app.gender", gender);
         applyGender();
         applyTheme();
@@ -1871,7 +1871,7 @@
         var b = e.target.closest("[data-theme]");
         if (!b)
             return;
-        theme = b.getAttribute("data-theme");
+        theme = (b.getAttribute("data-theme") || "yellow");
         localStorage.setItem("workout-tracker-web-app.theme", theme);
         applyTheme();
         if (document.getElementById("page-charts").classList.contains("active"))
@@ -1998,7 +1998,7 @@
         var btn = e.target.closest("[data-mode]");
         if (!btn)
             return;
-        chartMode = btn.getAttribute("data-mode");
+        chartMode = (btn.getAttribute("data-mode") || "weight");
         document.querySelectorAll("#chartMode button").forEach(function (b) { b.classList.toggle("active", b === btn); });
         renderCharts();
     });
@@ -2298,7 +2298,7 @@
         var b = e.target.closest("[data-lang]");
         if (!b)
             return;
-        locale = b.getAttribute("data-lang") || "zh";
+        locale = (b.getAttribute("data-lang") || "zh");
         try {
             localStorage.setItem("workout-tracker-web-app.locale", locale);
         }
@@ -2332,7 +2332,7 @@
         var b = e.target.closest("[data-kind]");
         if (!b)
             return;
-        fileKind = b.getAttribute("data-kind");
+        fileKind = (b.getAttribute("data-kind") || "sqlite");
         localStorage.setItem("workout-tracker-web-app.file", fileKind);
         applyFileKind();
     });

@@ -39,10 +39,10 @@
       var t = I18N[locale] || I18N.zh;
       var set = function (id?: any, text?: any) { var el = document.getElementById(id); if (el) el.textContent = text; };
       syncChrome();
-      document.querySelectorAll("#logMode button").forEach(function (b?: any) {
+      document.querySelectorAll("#logMode button").forEach(function (b?: Element) {
         b.textContent = b.getAttribute("data-mode") === "add" ? t.add : t.fromList;
       });
-      document.querySelectorAll(".tabs button").forEach(function (b?: any) {
+      document.querySelectorAll(".tabs button").forEach(function (b?: Element) {
         var map = { log: t.title, perf: t.perf, charts: t.charts, set: t.set };
         var label = b.querySelector("span") || b;
         if (b.getAttribute("data-page") && map[b.getAttribute("data-page")]) {
@@ -60,12 +60,12 @@
       set("clearBtn", t.clear);
       var ex = document.getElementById("exercise");
       if (ex) ex.placeholder = t.phExercise;
-      document.querySelectorAll("[data-i18n], [data-i18n-key]").forEach(function (el?: any) {
+      document.querySelectorAll("[data-i18n], [data-i18n-key]").forEach(function (el?: Element) {
         if (el.children && el.children.length) return;
         var k = el.getAttribute("data-i18n") || el.getAttribute("data-i18n-key");
         if (k && t[k] != null) el.textContent = t[k];
       });
-      document.querySelectorAll("#langSeg button").forEach(function (b?: any) {
+      document.querySelectorAll("#langSeg button").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-lang") === locale);
       });
     }
@@ -91,19 +91,19 @@
         return fetch("muscles.json", { cache: "no-store" }).then(function (res?: any) {
           if (!res.ok) throw new Error("muscles");
           return res.json();
-        }).then(function (data?: any) {
+        }).then(function (data?: MuscleData) {
           if (data && (data.exercises || data.keywords)) MUSCLE_DATA = data;
         }).catch(function () {
           return fetch("./muscles.json", { cache: "reload" }).then(function (res?: any) {
             if (!res.ok) throw new Error("muscles");
             return res.json();
-          }).then(function (data?: any) {
+          }).then(function (data?: MuscleData) {
             if (data && (data.exercises || data.keywords)) MUSCLE_DATA = data;
           });
         }).catch(function () {});
       }
 
-      function keywordHit(text?: any, word?: any) {
+      function keywordHit(text?: string, word?: string) {
         if (/[a-z0-9]/i.test(word) && !/[\u3400-\u9fff]/.test(word)) {
           var safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           return new RegExp("(^|[^a-z0-9])" + safe + "(?![a-z0-9])", "i").test(text);
@@ -161,13 +161,13 @@
         return "rgb(" + r + "," + g + "," + b + ")";
       }
 
-      function renderBodyMap(sets?: any, root?: any) {
+      function renderBodyMap(sets?: WorkoutSet[], root?: any) {
         var scope = root || document;
         var totals = {};
         var unmatched = {};
         var grand = 0;
         BODY_PARTS.forEach(function (part?: any) { totals[part.id] = 0; });
-        sets.forEach(function (set?: any) {
+        sets.forEach(function (set?: WorkoutSet) {
           var volume = (Number(set.weight) || 0) * (Number(set.reps) || 0);
           if (volume <= 0) volume = Number(set.reps) || 1;
           var parts = classifyBodyParts(set.exercise);
@@ -189,7 +189,7 @@
         var stamp = gender + "|" + stampParts.join(",") + "|" + names.join(",");
         if (scope.getAttribute && scope.getAttribute("data-stamp") === stamp && scope.querySelector(".body-lines path")) return;
         BODY_PARTS.forEach(function (part?: any) {
-          scope.querySelectorAll('.body-region[data-part="' + part.id + '"]').forEach(function (node?: any) {
+          scope.querySelectorAll('.body-region[data-part="' + part.id + '"]').forEach(function (node?: Element) {
             var color = bodyColor(totals[part.id], maxVol);
             node.setAttribute("fill", color);
             node.style.fill = color;
@@ -197,11 +197,11 @@
             node.classList.toggle("hot", totals[part.id] > 0);
           });
         });
-        scope.querySelectorAll(".body-glow").forEach(function (el?: any) {
+        scope.querySelectorAll(".body-glow").forEach(function (el?: Element) {
           var id = el.getAttribute("data-glow");
           el.classList.toggle("on", (pct[id] || 0) > 0);
         });
-        scope.querySelectorAll(".body-pct").forEach(function (el?: any) {
+        scope.querySelectorAll(".body-pct").forEach(function (el?: Element) {
           var id = el.getAttribute("data-part");
           var value = pct[id] || 0;
           var strong = el.querySelector("b");
@@ -220,7 +220,7 @@
       function layoutBodyLines(root?: any) {
         var scope = root || document;
         var pending = false;
-        scope.querySelectorAll(".body-stage").forEach(function (stage?: any) {
+        scope.querySelectorAll(".body-stage").forEach(function (stage?: Element) {
           var svg = stage.querySelector(".body-lines");
           var art = stage.querySelector(".body-svg:not(.is-off)");
           if (!svg || !art) return;
@@ -228,7 +228,7 @@
           if (!sr.width || !sr.height) return;
           svg.setAttribute("viewBox", "0 0 " + sr.width + " " + sr.height);
           var regions = {};
-          art.querySelectorAll(".body-region").forEach(function (node?: any) {
+          art.querySelectorAll(".body-region").forEach(function (node?: Element) {
             var id = node.getAttribute("data-part");
             var r = node.getBoundingClientRect();
             if (!r.width || !r.height) return;
@@ -237,7 +237,7 @@
             regions[id].push(box);
           });
           var sides = { left: [], right: [] };
-          stage.querySelectorAll(".body-pct").forEach(function (label?: any) {
+          stage.querySelectorAll(".body-pct").forEach(function (label?: Element) {
             var id = label.getAttribute("data-part");
             var boxes = regions[id];
             if (!boxes) return;
@@ -263,7 +263,7 @@
             items.forEach(function (item?: any) { item.label.style.top = item.y + "px"; });
           });
           var markup = "";
-          stage.querySelectorAll(".body-pct").forEach(function (label?: any) {
+          stage.querySelectorAll(".body-pct").forEach(function (label?: Element) {
             var id = label.getAttribute("data-part");
             var boxes = regions[id];
             if (!boxes) return;
@@ -291,10 +291,10 @@
         if (pending) setTimeout(function () { layoutBodyLines(root); }, 150);
       }
 
-      function todayPieSeries(sets?: any, index?: any) {
+      function todayPieSeries(sets?: WorkoutSet[], index?: any) {
         var day = viewDate();
         var byName = {};
-        sets.forEach(function (set?: any) {
+        sets.forEach(function (set?: WorkoutSet) {
           if (set.date !== day) return;
           var name = String(set.exercise || "").trim();
           if (!name) return;
@@ -317,11 +317,11 @@
         });
       }
 
-      function pieRows(rows?: any) {
+      function pieRows(rows?: { name: string; volume: number; sets: number }[]) {
         if (rows.length <= 10) return rows;
         var head = rows.slice(0, 10);
         var rest = rows.slice(10);
-        var other = rest.reduce(function (acc?: any, row?: any) {
+        var other = rest.reduce(function (acc?: { name: string; volume: number; sets: number }, row?: { name: string; volume: number; sets: number }) {
           acc.volume += row.volume;
           acc.sets += row.sets;
           return acc;
@@ -331,7 +331,7 @@
       }
 
       function pieOptions(rows?: any) {
-        var series = rows.map(function (row?: any) {
+        var series = rows.map(function (row?: { name: string; volume: number; sets: number }) {
           var volume = Number(row.volume) || 0;
           if (volume > 0) return Number(round1(fromKg(volume))) || volume;
           return Number(row.sets) || 1;
@@ -371,9 +371,9 @@
         };
       }
 
-      function rangePieSeries(sets?: any) {
+      function rangePieSeries(sets?: WorkoutSet[]) {
         var byName = {};
-        sets.forEach(function (set?: any) {
+        sets.forEach(function (set?: WorkoutSet) {
           var name = String(set.exercise || "").trim();
           if (!name) return;
           var key = name.toLowerCase();
@@ -408,7 +408,7 @@
         var mount = document.getElementById("todayPieMount");
         if (!mount) return;
         destroyCharts();
-        var rows = pieRows(todayPieSeries(sets)).filter(function (row?: any) {
+        var rows = pieRows(todayPieSeries(sets)).filter(function (row?: { name: string; volume: number; sets: number }) {
           return (Number(row.volume) || 0) > 0 || (Number(row.sets) || 0) > 0;
         });
         if (!rows.length) {
@@ -461,7 +461,7 @@
         }
       }
     function idbOpen() {
-      return new Promise(function (resolve?: any, reject?: any) {
+      return new Promise(function (resolve?: (value?: unknown) => void, reject?: (reason?: unknown) => void) {
         var req = indexedDB.open(IDB_NAME, 1);
         req.onupgradeneeded = function () {
           if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
@@ -472,7 +472,7 @@
     }
     function idbGet() {
       return idbOpen().then(function (db?: any) {
-        return new Promise(function (resolve?: any, reject?: any) {
+        return new Promise(function (resolve?: (value?: unknown) => void, reject?: (reason?: unknown) => void) {
           var tx = db.transaction(IDB_STORE, "readonly");
           var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
           req.onsuccess = function () { resolve(req.result || null); };
@@ -482,7 +482,7 @@
     }
     function idbPut(bytes?: any) {
       return idbOpen().then(function (db?: any) {
-        return new Promise(function (resolve?: any, reject?: any) {
+        return new Promise(function (resolve?: (value?: unknown) => void, reject?: (reason?: unknown) => void) {
           var tx = db.transaction(IDB_STORE, "readwrite");
           tx.objectStore(IDB_STORE).put(bytes, IDB_KEY);
           tx.oncomplete = function () { resolve(); };
@@ -494,9 +494,9 @@
       sqlDb.run("CREATE TABLE IF NOT EXISTS sets (id TEXT PRIMARY KEY, exercise TEXT NOT NULL, weight REAL NOT NULL, reps INTEGER NOT NULL, date TEXT NOT NULL, created_at INTEGER NOT NULL)");
       sqlDb.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
     }
-    function normalizeLists(raw?: any) {
+    function normalizeLists(raw?: unknown): ExerciseList[] {
       if (!Array.isArray(raw)) return [];
-      return raw.map(function (item?: any) {
+      return raw.map(function (item?: ExerciseList) {
         if (!item || typeof item !== "object") return null;
         var exercises = Array.isArray(item.exercises) ? item.exercises.map(function (n?: any) { return String(n || "").trim(); }).filter(Boolean) : [];
         return { name: String(item.name || "List"), exercises: exercises };
@@ -530,12 +530,12 @@
       stmt.free();
       return rows;
     }
-    function replaceSqlSets(sets?: any) {
+    function replaceSqlSets(sets?: WorkoutSet[]) {
       if (!sqlDb) return false;
       sqlDb.run("BEGIN");
       sqlDb.run("DELETE FROM sets");
       var stmt = sqlDb.prepare("INSERT INTO sets (id, exercise, weight, reps, date, created_at) VALUES (?, ?, ?, ?, ?, ?)");
-      sets.forEach(function (set?: any) {
+      sets.forEach(function (set?: WorkoutSet) {
         stmt.run([String(set.id), String(set.exercise || ""), Number(set.weight) || 0, Math.floor(Number(set.reps) || 0), String(set.date || ""), Number(set.createdAt) || Date.now()]);
       });
       stmt.free();
@@ -565,7 +565,7 @@
       setIndex = null;
       setIndexRev++;
     }
-    function rememberSets(sets?: any) {
+    function rememberSets(sets?: WorkoutSet[]) {
       memoryStore.sets = (sets || []).slice();
       invalidateSets();
     }
@@ -624,7 +624,7 @@
       };
       return setIndex;
     }
-    function saveSets(sets?: any) {
+    function saveSets(sets?: WorkoutSet[]) {
       rememberSets(sets);
       if (sqlDb) persistSql();
       else { try { localStorage.setItem("workout-tracker-web-app.sets.v1", JSON.stringify(sets)); } catch (e) {} }
@@ -632,7 +632,7 @@
     function loadScript(src?: any) {
       if (!loadScript.cache) loadScript.cache = {};
       if (loadScript.cache[src]) return loadScript.cache[src];
-      loadScript.cache[src] = new Promise(function (resolve?: any, reject?: any) {
+      loadScript.cache[src] = new Promise(function (resolve?: (value?: unknown) => void, reject?: (reason?: unknown) => void) {
         var s = document.createElement("script");
         s.src = src;
         s.async = true;
@@ -642,11 +642,11 @@
       });
       return loadScript.cache[src];
     }
-    function ensureMaps(root?: any) {
+    function ensureMaps(root?: Element) {
       if (!root) return Promise.resolve();
       var figures = root.querySelectorAll(".body-figure[data-src]");
       var pending = [];
-      figures.forEach(function (fig?: any) {
+      figures.forEach(function (fig?: Element) {
         if (fig.getAttribute("data-loaded") === "done") return;
         if (fig._promise) { pending.push(fig._promise); return; }
         fig.innerHTML = '<div class="spin"></div>';
@@ -712,11 +712,11 @@
       var day = String(d.getDate()).padStart(2, "0");
       return d.getFullYear() + "-" + m + "-" + day;
     }
-    function toKg(v?: any) { return unit === "lbs" ? Number(v) / 2.20462 : Number(v); }
-    function fromKg(v?: any) { return unit === "lbs" ? Number(v) * 2.20462 : Number(v); }
-    function fmt(v?: any) { return (Math.round(fromKg(v) * 10) / 10) + " " + unit; }
+    function toKg(v?: string | number) { return unit === "lbs" ? Number(v) / 2.20462 : Number(v); }
+    function fromKg(v?: number) { return unit === "lbs" ? Number(v) * 2.20462 : Number(v); }
+    function fmt(v?: number) { return (Math.round(fromKg(v) * 10) / 10) + " " + unit; }
 
-    function lastSession(exercise?: any, beforeDate?: any) {
+    function lastSession(exercise?: string, beforeDate?: string): DayStat | null {
       var name = String(exercise || "").trim().toLowerCase();
       if (!name || !beforeDate) return null;
       var rows = indexSets().history[name];
@@ -741,7 +741,7 @@
       }
       return "<div class=\"ex-delta\"><span class=\"ex-delta-label\">" + t("compareLast") + "</span>" + bit(setDiff) + bit(volPct, "%") + "</div>";
     }
-    function lastWeightFor(exercise?: any, excludeDate?: any) {
+    function lastWeightFor(exercise?: string, excludeDate?: string): number | null {
       var name = String(exercise || "").trim().toLowerCase();
       if (!name) return null;
       var rows = indexSets().history[name];
@@ -760,7 +760,7 @@
       var input = document.getElementById("exercise");
       if (!box || !input) return;
       var q = input.value.trim().toLowerCase();
-      var hits = unique(loadSets()).filter(function (n?: any) {
+      var hits = unique(loadSets()).filter(function (n?: string) {
         return !q || n.toLowerCase().indexOf(q) !== -1;
       }).slice(0, 30);
       if (!hits.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
@@ -789,13 +789,13 @@
       return t("dayAgo", { n: Math.floor(h / 24) });
     }
     function applyGender() {
-      document.querySelectorAll(".body-svg").forEach(function (el?: any) {
+      document.querySelectorAll(".body-svg").forEach(function (el?: Element) {
         var g = el.getAttribute("data-gender");
         var hide = !!g && g !== gender;
         el.classList.toggle("is-off", hide);
         el.style.display = hide ? "none" : "block";
       });
-      document.querySelectorAll("#genderSeg button").forEach(function (b?: any) {
+      document.querySelectorAll("#genderSeg button").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-gender") === gender);
       });
     }
@@ -809,11 +809,11 @@
       root.setProperty("--bar", pack.bar);
       var meta = document.querySelector('meta[name="theme-color"]');
       if (meta) meta.setAttribute("content", pack.bot);
-      document.querySelectorAll("#themeSeg button").forEach(function (b?: any) {
+      document.querySelectorAll("#themeSeg button").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-theme") === theme);
       });
     }
-    function inRange(date?: any) {
+    function inRange(date?: string): boolean {
       var day = String(date || "").slice(0, 10);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
       if (chartRange === "custom") {
@@ -837,9 +837,9 @@
       var day = String(d.getDate()).padStart(2, "0");
       return d.getFullYear() + "-" + m + "-" + day;
     }
-    function recentNames(sets?: any) {
+    function recentNames(sets?: WorkoutSet[]) {
       if (!sets || sets.length === memoryStore.sets.length) return indexSets().recent.slice();
-      var ordered = sets.slice().sort(function (a?: any, b?: any) {
+      var ordered = sets.slice().sort(function (a?: WorkoutSet, b?: WorkoutSet) {
         var ta = Number(a.createdAt) || 0;
         var tb = Number(b.createdAt) || 0;
         if (tb !== ta) return tb - ta;
@@ -852,7 +852,7 @@
       });
       return out;
     }
-    function unique(sets?: any) {
+    function unique(sets?: WorkoutSet[]) {
       if (!sets || sets.length === memoryStore.sets.length) return indexSets().names.slice();
       var seen = {}, out = [];
       sets.forEach(function (s?: any) {
@@ -877,7 +877,7 @@
       if (!name || !date) return "";
       return map[name] && map[name] < date ? "" : "<span class=\"badge-new\">" + escapeHtml(t("newBadge")) + "</span>";
     }
-    function firstDates(sets?: any) {
+    function firstDates(sets?: WorkoutSet[]) {
       if (!sets || sets.length === memoryStore.sets.length) return indexSets().first;
       var map = {};
       sets.forEach(function (s?: any) {
@@ -892,7 +892,7 @@
       var page = document.querySelector(".page.active");
       return page ? page.id : "page-log";
     }
-    function paint(el?: any, stamp?: any, html?: any) {
+    function paint(el?: Element, stamp?: any, html?: any) {
       if (!el || el.getAttribute("data-stamp") === stamp) return;
       el.innerHTML = html;
       el.setAttribute("data-stamp", stamp);
@@ -935,13 +935,13 @@
     function trainedDates() {
       return indexSets().dates.slice();
     }
-    function groupedLog(list?: any, date?: any, first?: any, opts?: any) {
+    function groupedLog(list?: WorkoutSet[], date?: string, first?: Record<string, string>, opts?: LogOptions) {
       opts = opts || {};
       var groups = {};
       var order = [];
       var latestKey = "";
       var latestAt = -1;
-      list.forEach(function (s?: any) {
+      list.forEach(function (s?: WorkoutSet) {
         var k = s.exercise || "";
         if (!groups[k]) { groups[k] = []; order.push(k); }
         groups[k].push(s);
@@ -949,20 +949,20 @@
         if (at >= latestAt) { latestAt = at; latestKey = k; }
       });
       if (opts.desc) {
-        order.sort(function (a?: any, b?: any) {
+        order.sort(function (a?: string, b?: string) {
           var aa = 0, bb = 0;
-          groups[a].forEach(function (s?: any) { aa = Math.max(aa, Number(s.createdAt) || 0); });
-          groups[b].forEach(function (s?: any) { bb = Math.max(bb, Number(s.createdAt) || 0); });
+          groups[a].forEach(function (s?: WorkoutSet) { aa = Math.max(aa, Number(s.createdAt) || 0); });
+          groups[b].forEach(function (s?: WorkoutSet) { bb = Math.max(bb, Number(s.createdAt) || 0); });
           return bb - aa;
         });
       }
       var html = order.map(function (k?: any) {
         var rows = groups[k].slice();
-        if (opts.desc) rows.sort(function (a?: any, b?: any) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+        if (opts.desc) rows.sort(function (a?: WorkoutSet, b?: WorkoutSet) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
         var open = opts.openLatest ? k === latestKey : false;
         var vol = 0;
-        rows.forEach(function (s?: any) { vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
-        var body = rows.map(function (s?: any) {
+        rows.forEach(function (s?: WorkoutSet) { vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
+        var body = rows.map(function (s?: WorkoutSet) {
           if (!opts.time) return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div></div>";
           return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div><span class=\"muted\" data-ago=\"" + (s.createdAt || 0) + "\">" + timeAgo(s.createdAt) + "</span></div>";
         }).join("");
@@ -1048,21 +1048,21 @@
     }
     var exUnits = {};
     try { exUnits = JSON.parse(localStorage.getItem("workout-tracker-web-app.exUnit") || "{}") || {}; } catch (e) { exUnits = {}; }
-    function unitFor(name?: any) {
+    function unitFor(name?: string): Unit {
       var key = String(name || "").trim().toLowerCase();
       var saved = exUnits[key];
       return saved === "lbs" || saved === "kg" ? saved : unit;
     }
-    function setExerciseUnit(name?: any, next?: any) {
+    function setExerciseUnit(name?: string, next?: Unit) {
       if (next !== "kg" && next !== "lbs") return;
       var key = String(name || "").trim().toLowerCase();
       exUnits[key] = next;
       localStorage.setItem("workout-tracker-web-app.exUnit", JSON.stringify(exUnits));
-      document.querySelectorAll("[data-xn]").forEach(function (b?: any) {
+      document.querySelectorAll("[data-xn]").forEach(function (b?: Element) {
         if (String(b.getAttribute("data-xn") || "").trim().toLowerCase() !== key) return;
         b.classList.toggle("active", b.getAttribute("data-xu") === next);
       });
-      document.querySelectorAll("[data-last-for]").forEach(function (el?: any) {
+      document.querySelectorAll("[data-last-for]").forEach(function (el?: Element) {
         if (String(el.getAttribute("data-last-for") || "").trim().toLowerCase() !== key) return;
         el.textContent = lastWeightText(name);
       });
@@ -1088,11 +1088,11 @@
     function showListSuggest(input?: any) {
       var box = input.parentNode && input.parentNode.querySelector(".list-suggest");
       if (!box) return;
-      document.querySelectorAll(".list-suggest").forEach(function (el?: any) {
+      document.querySelectorAll(".list-suggest").forEach(function (el?: Element) {
         if (el !== box) { el.classList.add("hidden"); el.innerHTML = ""; }
       });
       var q = input.value.trim().toLowerCase();
-      var hits = unique(loadSets()).filter(function (n?: any) {
+      var hits = unique(loadSets()).filter(function (n?: string) {
         return !q || n.toLowerCase().indexOf(q) !== -1;
       }).slice(0, 30);
       if (!hits.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
@@ -1103,7 +1103,7 @@
     }
     function renderSched() {
       var lists = loadSched();
-      var html = lists.map(function (item?: any, i?: any) {
+      var html = lists.map(function (item?: ExerciseList, i?: any) {
         var rows = (item.exercises || []).map(function (n?: any, j?: any) {
           var label = htmlEscape(n);
           var last = lastWeightText(n);
@@ -1135,7 +1135,7 @@
       var savedW = {};
       var savedR = {};
       var hadRows = !!host.querySelector(".ex-group");
-      host.querySelectorAll(".ex-group").forEach(function (g?: any) {
+      host.querySelectorAll(".ex-group").forEach(function (g?: Element) {
         var btn = g.querySelector("[data-ln]");
         var key = btn ? btn.getAttribute("data-ln") : "";
         if (!key) return;
@@ -1184,7 +1184,7 @@
       chartList = [];
     }
     var openMuscles = {};
-    function renderMuscleTable(sets?: any) {
+    function renderMuscleTable(sets?: WorkoutSet[]) {
       var el = document.getElementById("muscleSets");
       if (!el) return;
       var counts = {};
@@ -1216,7 +1216,7 @@
           return { name: names[key], sets: tally[key] };
         }).sort(function (a?: any, b?: any) { return b.sets - a.sets || a.name.localeCompare(b.name); });
       }
-      el.innerHTML = "<table class=\"muscle-table\"><tbody>" + rows.map(function (part?: any) {
+      el.innerHTML = "<table class=\"muscle-table\"><tbody>" + rows.map(function (part?: { id: string; label: string }) {
         var open = !!openMuscles[part.id];
         var detail = "";
         if (open) {
@@ -1233,14 +1233,14 @@
       if (!btn) return;
       var rows = document.querySelectorAll("#muscleSets [data-part]");
       var allOpen = rows.length > 0;
-      rows.forEach(function (row?: any) { if (!openMuscles[row.getAttribute("data-part")]) allOpen = false; });
+      rows.forEach(function (row?: Element) { if (!openMuscles[row.getAttribute("data-part")]) allOpen = false; });
       var key = allOpen ? "collapseAll" : "expandAll";
       btn.setAttribute("data-i18n", key);
       btn.textContent = t(key);
     }
     function seriesFor(pts?: any, mode?: any) {
       var bucket = {};
-      pts.forEach(function (s?: any) {
+      pts.forEach(function (s?: WorkoutSet) {
         var day = s.date;
         if (!day) return;
         if (!bucket[day]) bucket[day] = { best: 0, sets: 0, vol: 0 };
@@ -1257,7 +1257,7 @@
       });
       return { keys: keys, values: values };
     }
-    function areaSvg(pack?: any, gid?: any) {
+    function areaSvg(pack?: ChartPoint, gid?: any) {
       var keys = pack.keys || [];
       var values = pack.values || [];
       var n = values.length;
@@ -1316,7 +1316,7 @@
     var chartBy = {};
     var chartView = "";
     var chartObs = null;
-    function drawSlot(slot?: any) {
+    function drawSlot(slot?: Element) {
       if (!slot || slot.getAttribute("data-drawn") === chartView) return;
       var name = slot.getAttribute("data-ex");
       var pts = chartBy[name];
@@ -1324,7 +1324,7 @@
       slot.innerHTML = areaSvg(seriesFor(pts, chartMode), slot.getAttribute("data-i"));
       slot.setAttribute("data-drawn", chartView);
     }
-    function drawVisibleSlots(rootEl?: any) {
+    function drawVisibleSlots(rootEl?: Element) {
       var scroller = document.querySelector(".pages");
       var sr = scroller ? scroller.getBoundingClientRect() : null;
       var limitTop = sr ? sr.top - 700 : -700;
@@ -1335,7 +1335,7 @@
         if (box.bottom >= limitTop && box.top <= limitBot) drawSlot(slots[i]);
       }
     }
-    function watchCharts(rootEl?: any) {
+    function watchCharts(rootEl?: Element) {
       if (!chartObs && typeof IntersectionObserver === "function") {
         var scroller = document.querySelector(".pages");
         chartObs = new IntersectionObserver(function (entries?: any) {
@@ -1414,11 +1414,11 @@
     });
     safe(function () { document.getElementById("perfDate").value = today(); });
 
-    document.querySelectorAll(".tabs button").forEach(function (btn?: any) {
+    document.querySelectorAll(".tabs button").forEach(function (btn?: Element) {
       btn.addEventListener("click", function () {
         var page = btn.getAttribute("data-page");
-        document.querySelectorAll(".tabs button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
-        document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === "page-" + page); });
+        document.querySelectorAll(".tabs button").forEach(function (b?: Element) { b.classList.toggle("active", b === btn); });
+        document.querySelectorAll(".page").forEach(function (p?: Element) { p.classList.toggle("active", p.id === "page-" + page); });
         var scroller = document.querySelector(".pages");
         if (scroller) scroller.scrollTop = 0;
         syncChrome();
@@ -1439,7 +1439,7 @@
       var btn = e.target.closest("[data-mode]");
       if (!btn) return;
       logMode = btn.getAttribute("data-mode");
-      document.querySelectorAll("#logMode button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+      document.querySelectorAll("#logMode button").forEach(function (b?: Element) { b.classList.toggle("active", b === btn); });
       document.getElementById("pane-add").classList.toggle("hidden", logMode !== "add");
       document.getElementById("pane-list").classList.toggle("hidden", logMode !== "list");
       if (logMode === "list") renderFromList();
@@ -1482,7 +1482,7 @@
     });
     document.addEventListener("pointerdown", function (e?: any) {
       if (e.target.closest(".list-suggest") || e.target.closest("[data-se]")) return;
-      document.querySelectorAll(".list-suggest").forEach(function (el?: any) {
+      document.querySelectorAll(".list-suggest").forEach(function (el?: Element) {
         el.classList.add("hidden");
         el.innerHTML = "";
       });
@@ -1550,7 +1550,7 @@
     }
     function applyChartRange(next?: any) {
       chartRange = next || "7";
-      document.querySelectorAll("#chartRange button").forEach(function (x?: any) {
+      document.querySelectorAll("#chartRange button").forEach(function (x?: Element) {
         x.classList.toggle("active", x.getAttribute("data-range") === chartRange);
       });
       syncChartDates();
@@ -1588,7 +1588,7 @@
     bind("chartTo", "input", onChartDates);
     bind("genderSeg", "click", function (e?: any) {
       var b = e.target.closest("[data-gender]"); if (!b) return;
-      gender = b.getAttribute("data-gender");
+      gender = (b.getAttribute("data-gender") || "male") as Gender;
       localStorage.setItem("workout-tracker-web-app.gender", gender);
       applyGender();
     applyTheme();
@@ -1596,7 +1596,7 @@
     });
     bind("themeSeg", "click", function (e?: any) {
       var b = e.target.closest("[data-theme]"); if (!b) return;
-      theme = b.getAttribute("data-theme");
+      theme = (b.getAttribute("data-theme") || "yellow") as ThemeName;
       localStorage.setItem("workout-tracker-web-app.theme", theme);
       applyTheme();
       if (document.getElementById("page-charts").classList.contains("active")) renderCharts();
@@ -1648,7 +1648,7 @@
       if (!btn || !btn.getAttribute("data-alt")) return;
       e.preventDefault();
       var box = btn.closest(".ex-stats") || btn;
-      box.querySelectorAll(".cmp-val").forEach(function (item?: any) {
+      box.querySelectorAll(".cmp-val").forEach(function (item?: Element) {
         var text = item.querySelector(".cmp-text");
         if (!item.getAttribute("data-alt") || !text) return;
         var showing = item.getAttribute("data-show") === "alt";
@@ -1667,9 +1667,9 @@
     bind("muscleToggle", "click", function () {
       var rows = document.querySelectorAll("#muscleSets [data-part]");
       var allOpen = rows.length > 0;
-      rows.forEach(function (row?: any) { if (!openMuscles[row.getAttribute("data-part")]) allOpen = false; });
+      rows.forEach(function (row?: Element) { if (!openMuscles[row.getAttribute("data-part")]) allOpen = false; });
       openMuscles = {};
-      if (!allOpen) rows.forEach(function (row?: any) { openMuscles[row.getAttribute("data-part")] = 1; });
+      if (!allOpen) rows.forEach(function (row?: Element) { openMuscles[row.getAttribute("data-part")] = 1; });
       renderMuscleTable(loadSets().filter(function (s?: any) { return inRange(s.date); }));
     });
     bind("editCancel", "click", closeEdit);
@@ -1697,8 +1697,8 @@
     bind("chartMode", "click", function (e?: any) {
       var btn = e.target.closest("[data-mode]");
       if (!btn) return;
-      chartMode = btn.getAttribute("data-mode");
-      document.querySelectorAll("#chartMode button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+      chartMode = (btn.getAttribute("data-mode") || "weight") as ChartMode;
+      document.querySelectorAll("#chartMode button").forEach(function (b?: Element) { b.classList.toggle("active", b === btn); });
       renderCharts();
     });
 
@@ -1740,7 +1740,7 @@
       function rowsFor(list?: any) {
         return host.querySelectorAll(".sched-row[data-list=\"" + list + "\"]");
       }
-      function place(row?: any, y?: any) {
+      function place(row?: Element, y?: any) {
         var list = row.getAttribute("data-list");
         var rows = rowsFor(list);
         var i;
@@ -1776,7 +1776,7 @@
         if (!dragRow) return;
         var listIndex = Number(dragRow.getAttribute("data-list"));
         var names = [];
-        rowsFor(listIndex).forEach(function (row?: any) {
+        rowsFor(listIndex).forEach(function (row?: Element) {
           var label = row.querySelector(".sched-name");
           if (label) names.push(label.textContent);
         });
@@ -1813,7 +1813,7 @@
       if (head) {
         var group = head.closest(".ex-group");
         var wasOpen = group && group.classList.contains("open");
-        document.querySelectorAll("#fromList .ex-group").forEach(function (g?: any) { g.classList.remove("open"); });
+        document.querySelectorAll("#fromList .ex-group").forEach(function (g?: Element) { g.classList.remove("open"); });
         if (group && !wasOpen) group.classList.add("open");
         return;
       }
@@ -1842,7 +1842,7 @@
     function setUnit(next?: any) {
       unit = next;
       localStorage.setItem("workout-tracker-web-app.unit", unit);
-      document.querySelectorAll("[data-unit]").forEach(function (b?: any) {
+      document.querySelectorAll("[data-unit]").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-unit") === unit);
       });
       render();
@@ -1855,16 +1855,16 @@
     });
 
     function openNested(pageId?: any) {
-      document.querySelectorAll(".tabs button").forEach(function (b?: any) {
+      document.querySelectorAll(".tabs button").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-page") === "set");
       });
-      document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === pageId); });
+      document.querySelectorAll(".page").forEach(function (p?: Element) { p.classList.toggle("active", p.id === pageId); });
       var scroller = document.querySelector(".pages");
       if (scroller) scroller.scrollTop = 0;
       syncChrome();
     }
     function closeNested() {
-      document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === "page-set"); });
+      document.querySelectorAll(".page").forEach(function (p?: Element) { p.classList.toggle("active", p.id === "page-set"); });
       var scroller = document.querySelector(".pages");
       if (scroller) scroller.scrollTop = 0;
       syncChrome();
@@ -1873,7 +1873,7 @@
       openNested("page-lists");
       renderSched();
     });
-    document.querySelectorAll(".back-settings").forEach(function (btn?: any) {
+    document.querySelectorAll(".back-settings").forEach(function (btn?: Element) {
       btn.addEventListener("click", closeNested);
     });
     bind("openRename", "click", function () {
@@ -1894,11 +1894,11 @@
         }).join("");
         if (date) pick.value = date;
       }
-      var sets = loadSets().filter(function (s?: any) { return s.date === date; }).sort(function (a?: any, b?: any) {
+      var sets = loadSets().filter(function (s?: any) { return s.date === date; }).sort(function (a?: WorkoutSet, b?: WorkoutSet) {
         return (a.createdAt || 0) - (b.createdAt || 0);
       });
       if (!sets.length) { el.innerHTML = "<div class=\"muted\">" + t("empty") + "</div>"; return; }
-      el.innerHTML = sets.map(function (s?: any) {
+      el.innerHTML = sets.map(function (s?: WorkoutSet) {
         return "<div class=\"set\"><div><b>" + escapeHtml(s.exercise) + "</b><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div></div>" +
           "<span style=\"display:flex;gap:6px\">" +
           "<button type=\"button\" class=\"btn-ghost icon-btn\" data-edit=\"" + s.id + "\" aria-label=\"" + escapeHtml(t("edit")) + "\"><i class=\"bi bi-pencil\"></i></button>" +
@@ -1938,7 +1938,7 @@
     bind("langSeg", "click", function (e?: any) {
       var b = e.target.closest("[data-lang]");
       if (!b) return;
-      locale = b.getAttribute("data-lang") || "zh";
+      locale = (b.getAttribute("data-lang") || "zh") as Locale;
       try { localStorage.setItem("workout-tracker-web-app.locale", locale); } catch (err) {}
       applyLang();
       render();
@@ -1961,14 +1961,14 @@
     }
     var fileKind: FileKind = (localStorage.getItem("workout-tracker-web-app.file") as FileKind) || "sqlite";
     function applyFileKind() {
-      document.querySelectorAll("#fileKind button").forEach(function (b?: any) {
+      document.querySelectorAll("#fileKind button").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-kind") === fileKind);
       });
     }
     bind("fileKind", "click", function (e?: any) {
       var b = e.target.closest("[data-kind]");
       if (!b) return;
-      fileKind = b.getAttribute("data-kind");
+      fileKind = (b.getAttribute("data-kind") || "sqlite") as FileKind;
       localStorage.setItem("workout-tracker-web-app.file", fileKind);
       applyFileKind();
     });
@@ -1987,7 +1987,7 @@
       saveSets(sets);
       var lists = loadSched();
       var changed = false;
-      lists.forEach(function (list?: any) {
+      lists.forEach(function (list?: ExerciseList) {
         if (!list || !list.exercises) return;
         list.exercises = list.exercises.map(function (ex?: any) {
           if (String(ex || "").trim().toLowerCase() === key) { changed = true; return to; }
@@ -2012,9 +2012,9 @@
       var pane = document.querySelector(target);
       if (!pane) return;
       var group = btn.closest(".body-tabs");
-      if (group) group.querySelectorAll(".nav-link").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+      if (group) group.querySelectorAll(".nav-link").forEach(function (b?: Element) { b.classList.toggle("active", b === btn); });
       var parent = pane.parentElement;
-      if (parent) parent.querySelectorAll(".tab-pane").forEach(function (p?: any) { p.classList.toggle("active", p === pane); p.classList.toggle("show", p === pane); });
+      if (parent) parent.querySelectorAll(".tab-pane").forEach(function (p?: Element) { p.classList.toggle("active", p === pane); p.classList.toggle("show", p === pane); });
       setTimeout(updateBodyMaps, 30);
     });
     bind("loadBtn", "click", function () {
@@ -2088,11 +2088,11 @@
       update.then(done).catch(done);
     }
     bind("updateBtn", "click", refreshApp);
-    fetch("muscles.json").then(function (r?: any) { return r.json(); }).then(function (data?: any) {
+    fetch("muscles.json").then(function (r?: any) { return r.json(); }).then(function (data?: MuscleData) {
       if (data && (data.exercises || data.keywords)) MUSCLE_DATA = data;
     }).catch(function () {});
     setInterval(function () {
-      document.querySelectorAll("[data-ago]").forEach(function (el?: any) {
+      document.querySelectorAll("[data-ago]").forEach(function (el?: Element) {
         el.textContent = timeAgo(el.getAttribute("data-ago"));
       });
     }, 15000);

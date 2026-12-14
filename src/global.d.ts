@@ -49,6 +49,50 @@ interface MuscleData {
   keywords: Record<string, string[]>;
 }
 
+interface UiEvent {
+  target: Element;
+  currentTarget: Element | null;
+  preventDefault(): void;
+  stopPropagation(): void;
+  type: string;
+  clientX: number;
+  clientY: number;
+  pointerId: number;
+  button: number;
+  which: number;
+  buttons: number;
+  touches: ArrayLike<{ clientX: number; clientY: number }>;
+  changedTouches: ArrayLike<{ clientX: number; clientY: number }>;
+  dataTransfer: DataTransfer | null;
+}
+
+interface LogOptions {
+  openLatest?: boolean;
+  time?: boolean;
+  desc?: boolean;
+  compare?: boolean;
+  accordion?: boolean;
+}
+
+interface ChartPoint {
+  keys: string[];
+  values: number[];
+}
+
+interface ChartHandle {
+  render(): Promise<void>;
+  destroy(): void;
+  resize(): void;
+  updateOptions(options: unknown, redraw?: boolean, animate?: boolean): void;
+}
+
+interface BodyBox {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
 interface HtmlWithValue {
   value: string;
   placeholder: string;
@@ -59,6 +103,7 @@ interface HtmlWithValue {
 interface HTMLElement extends HtmlWithValue {}
 interface Element extends HtmlWithValue {
   style: CSSStyleDeclaration;
+  _promise?: Promise<unknown> | null;
 }
 
 interface EventTarget {
