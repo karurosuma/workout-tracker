@@ -1440,118 +1440,120 @@
         btn.textContent = t(key);
     }
     function seriesFor(pts, mode) {
-        var keys;
-        var values;
-        if (mode === "weight") {
-            var best = {};
-            pts.forEach(function (s) { best[s.date] = Math.max(best[s.date] || 0, Number(s.weight) || 0); });
-            keys = Object.keys(best).sort();
-            values = keys.map(function (d) { return Math.round(fromKg(best[d]) * 10) / 10; });
-        }
-        else if (mode === "sets") {
-            var counts = {};
-            pts.forEach(function (s) { counts[s.date] = (counts[s.date] || 0) + 1; });
-            keys = Object.keys(counts).sort();
-            values = keys.map(function (d) { return counts[d]; });
-        }
-        else {
-            var vol = {};
-            pts.forEach(function (s) { vol[s.date] = (vol[s.date] || 0) + (Number(s.weight) || 0) * (Number(s.reps) || 0); });
-            keys = Object.keys(vol).sort();
-            values = keys.map(function (d) { return Math.round(fromKg(vol[d]) * 10) / 10; });
-        }
+        var bucket = {};
+        pts.forEach(function (s) {
+            var day = s.date;
+            if (!day)
+                return;
+            if (!bucket[day])
+                bucket[day] = { best: 0, sets: 0, vol: 0 };
+            var weight = Number(s.weight) || 0;
+            if (weight > bucket[day].best)
+                bucket[day].best = weight;
+            bucket[day].sets += 1;
+            bucket[day].vol += weight * (Number(s.reps) || 0);
+        });
+        var keys = Object.keys(bucket).sort();
+        var values = keys.map(function (day) {
+            if (mode === "weight")
+                return Math.round(fromKg(bucket[day].best) * 10) / 10;
+            if (mode === "sets")
+                return bucket[day].sets;
+            return Math.round(fromKg(bucket[day].vol) * 10) / 10;
+        });
         return { keys: keys, values: values };
     }
-    function chartOptions(name, pack, accent) {
-        return {
-            chart: { type: "area", height: 220, animations: { enabled: false }, background: "transparent", toolbar: { show: false }, redrawOnParentResize: false, redrawOnWindowResize: false },
-            theme: { mode: "dark" },
-            series: [{ name: name, data: pack.values }],
-            xaxis: { type: "category", categories: pack.keys, labels: { rotate: -45, hideOverlappingLabels: true } },
-            colors: [accent],
-            stroke: { width: 2, curve: "straight" },
-            markers: { size: 4, strokeWidth: 0 },
-            fill: { type: "gradient", gradient: { shade: "dark", type: "vertical", shadeIntensity: 0.5, opacityFrom: 0.55, opacityTo: 0.02, stops: [0, 92, 100] } },
-            dataLabels: { enabled: false },
-            tooltip: { intersect: true, shared: false },
-            grid: { borderColor: "rgba(255,255,255,0.08)" }
-        };
+    function areaSvg(pack, gid) {
+        var keys = pack.keys || [];
+        var values = pack.values || [];
+        var n = values.length;
+        if (!n)
+            return "";
+        var W = 360, H = 200, L = 40, R = 10, T = 14, B = 46;
+        var iw = W - L - R, ih = H - T - B;
+        var max = 0;
+        for (var i = 0; i < n; i++)
+            if (values[i] > max)
+                max = values[i];
+        if (max <= 0)
+            max = 1;
+        function X(i) { return n === 1 ? L + iw / 2 : L + (i / (n - 1)) * iw; }
+        function Y(v) { return T + ih - (v / max) * ih; }
+        var line = "";
+        var dots = "";
+        for (var p = 0; p < n; p++) {
+            var x = X(p);
+            var y = Y(values[p]);
+            line += (p ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1);
+            dots += "<circle cx=\"" + x.toFixed(1) + "\" cy=\"" + y.toFixed(1) + "\" r=\"3.2\"><title>" + keys[p].slice(5) + " · " + values[p] + "</title></circle>";
+        }
+        var base = (T + ih).toFixed(1);
+        var area = line + "L" + X(n - 1).toFixed(1) + " " + base + "L" + X(0).toFixed(1) + " " + base + "Z";
+        var grid = "";
+        for (var g = 0; g < 3; g++) {
+            var val = max * (1 - g / 2);
+            var gy = Y(val);
+            var label = (Math.round(val * 10) / 10).toString();
+            grid += "<line x1=\"" + L + "\" y1=\"" + gy.toFixed(1) + "\" x2=\"" + (W - R) + "\" y2=\"" + gy.toFixed(1) + "\" stroke=\"rgba(255,255,255,0.08)\"/>";
+            grid += "<text x=\"" + (L - 6) + "\" y=\"" + (gy + 4).toFixed(1) + "\" text-anchor=\"end\">" + label + "</text>";
+        }
+        var step = Math.ceil(n / 6);
+        var labels = "";
+        for (var k = 0; k < n; k += step) {
+            var lx = X(k);
+            var ly = T + ih + 16;
+            labels += "<text x=\"0\" y=\"0\" text-anchor=\"end\" transform=\"translate(" + lx.toFixed(1) + " " + ly.toFixed(1) + ") rotate(-40)\">" + keys[k].slice(5) + "</text>";
+        }
+        var grad = "ag" + gid;
+        return "<svg class=\"area-chart\" viewBox=\"0 0 " + W + " " + H + "\" role=\"img\">" +
+            "<defs><linearGradient id=\"" + grad + "\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"var(--accent)\" stop-opacity=\"0.55\"/><stop offset=\"1\" stop-color=\"var(--accent)\" stop-opacity=\"0.02\"/></linearGradient></defs>" +
+            grid +
+            "<path d=\"" + area + "\" fill=\"url(#" + grad + ")\"/>" +
+            "<path d=\"" + line + "\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\"/>" +
+            "<g fill=\"var(--accent)\">" + dots + "</g>" +
+            labels + "</svg>";
     }
     function renderCharts() {
-        if (typeof ApexCharts === "undefined") {
-            var host = document.getElementById("charts");
-            if (host && !document.getElementById("chartSpin"))
-                host.insertAdjacentHTML("afterbegin", '<div class="spin" id="chartSpin"></div>');
-            loadScript("vendor/apexcharts.min.js").then(function () { renderCharts(); }).catch(function () {
-                var spin = document.getElementById("chartSpin");
-                if (spin)
-                    spin.remove();
-            });
+        var el = document.getElementById("charts");
+        if (!el)
             return;
-        }
-        var spin = document.getElementById("chartSpin");
-        if (spin)
-            spin.remove();
         var fromEl = document.getElementById("chartFrom");
         var toEl = document.getElementById("chartTo");
         var dataKey = setIndexRev + "|" + chartRange + "|" + ((fromEl && fromEl.value) || "") + "|" + ((toEl && toEl.value) || "") + "|" + unit;
-        var viewKey = dataKey + "|" + chartMode + "|" + theme + "|" + locale;
-        var el = document.getElementById("charts");
+        var viewKey = dataKey + "|" + chartMode + "|" + locale;
         var muscle = document.getElementById("muscleSets");
-        if (el && el.getAttribute("data-stamp") === viewKey)
+        if (el.getAttribute("data-stamp") === viewKey)
             return;
-        var sets = loadSets().filter(function (s) { return inRange(s.date); });
+        var sets = [];
+        var all = memoryStore.sets;
+        for (var i = 0; i < all.length; i++)
+            if (inRange(all[i].date))
+                sets.push(all[i]);
         var by = {};
-        sets.forEach(function (s) {
-            var k = s.exercise;
-            by[k] = by[k] || [];
-            by[k].push(s);
-        });
-        var names = Object.keys(by).sort();
-        var namesKey = names.join("\n");
+        var order = [];
+        for (var j = 0; j < sets.length; j++) {
+            var name = sets[j].exercise;
+            if (!by[name]) {
+                by[name] = [];
+                order.push(name);
+            }
+            by[name].push(sets[j]);
+        }
+        order.sort();
         var head = document.getElementById("chartsHead");
         if (head)
             head.textContent = t(chartMode === "volume" ? "volume" : chartMode === "sets" ? "setsChart" : "bestWeight");
-        var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ffd60a";
-        var same = el && el.getAttribute("data-names") === namesKey && chartList.length === names.length && names.length > 0;
-        if (!names.length) {
-            clearCharts();
-            if (el) {
-                el.innerHTML = "<div class=\"card\"><div class=\"muted\">" + t("noData") + "</div></div>";
-                el.setAttribute("data-names", "");
-                el.setAttribute("data-stamp", viewKey);
+        if (!order.length) {
+            el.innerHTML = "<div class=\"card\"><div class=\"muted\">" + t("noData") + "</div></div>";
+        }
+        else {
+            var html = "";
+            for (var c = 0; c < order.length; c++) {
+                html += "<div class=\"card\"><div class=\"chart-title\">" + escapeHtml(order[c]) + "</div>" + areaSvg(seriesFor(by[order[c]], chartMode), c) + "</div>";
             }
+            el.innerHTML = html;
         }
-        else if (same) {
-            names.forEach(function (n, i) {
-                var pack = seriesFor(by[n], chartMode);
-                try {
-                    chartList[i].updateOptions(chartOptions(n, pack, accent), false, false);
-                }
-                catch (err) {
-                    same = false;
-                }
-            });
-            if (el && same)
-                el.setAttribute("data-stamp", viewKey);
-        }
-        if (names.length && !same) {
-            clearCharts();
-            el.innerHTML = names.map(function (n, i) {
-                return "<div class=\"card\"><div class=\"chart-title\">" + escapeHtml(n) + "</div><div id=\"chart-" + i + "\"></div></div>";
-            }).join("");
-            names.forEach(function (n, i) {
-                var node = document.getElementById("chart-" + i);
-                if (!node)
-                    return;
-                var pack = seriesFor(by[n], chartMode);
-                var chart = new ApexCharts(node, chartOptions(n, pack, accent));
-                chart.render();
-                chartList.push(chart);
-            });
-            el.setAttribute("data-names", namesKey);
-            el.setAttribute("data-stamp", viewKey);
-        }
+        el.setAttribute("data-stamp", viewKey);
         var muscleKey = dataKey + "|" + locale;
         if (muscle && muscle.getAttribute("data-stamp") !== muscleKey) {
             renderMuscleTable(sets);
@@ -1727,6 +1729,16 @@
             box.classList.toggle("hidden", chartRange !== "custom");
     }
     var chartDateLock = false;
+    var mapQueued = 0;
+    function queueBodyMaps() {
+        if (mapQueued)
+            return;
+        mapQueued = 1;
+        requestAnimationFrame(function () {
+            mapQueued = 0;
+            safe(updateBodyMaps);
+        });
+    }
     function applyChartRange(next) {
         chartRange = next || "7";
         document.querySelectorAll("#chartRange button").forEach(function (x) {
@@ -1734,7 +1746,7 @@
         });
         syncChartDates();
         safe(renderCharts);
-        safe(updateBodyMaps);
+        queueBodyMaps();
     }
     bind("chartRange", "click", function (e) {
         var b = e.target.closest("[data-range]");
