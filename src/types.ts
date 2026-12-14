@@ -1,0 +1,34 @@
+export interface WorkoutSet {
+  id: string;
+  exercise: string;
+  weight: number;
+  reps: number;
+  date: string;
+  createdAt: number;
+}
+
+export interface ExerciseList {
+  name: string;
+  exercises: string[];
+}
+
+export type Unit = "kg" | "lbs";
+export type ThemeName = "red" | "green" | "yellow" | "blue" | "orange";
+export type Locale = "zh" | "en";
+export type FileKind = "sqlite" | "json";
+export type Gender = "male" | "female";
+export type ChartRange = "7" | "14" | "30" | "custom";
+export type ChartMode = "weight" | "volume" | "sets";
+
+export interface ThemePack {
+  accent: string;
+  top: string;
+  mid: string;
+  bot: string;
+  bar: string;
+}
+
+export interface MuscleData {
+  exercises: Record<string, string[]>;
+  keywords: Record<string, string[]>;
+}

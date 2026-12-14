@@ -1,0 +1,1921 @@
+(function () {
+    var gender: Gender = (localStorage.getItem("workout-tracker-web-app.gender") as Gender) || "male";
+    var theme: ThemeName = (localStorage.getItem("workout-tracker-web-app.theme") as ThemeName) || "yellow";
+    var THEMES: Record<ThemeName, ThemePack> = {
+      red:    { accent: "#ff453a", top: "#6b2418", mid: "#3a120c", bot: "#1c0a08", bar: "rgba(80, 24, 16, 0.62)" },
+      green:  { accent: "#30d158", top: "#1c5a28", mid: "#0e3016", bot: "#08180c", bar: "rgba(16, 60, 28, 0.62)" },
+      yellow: { accent: "#ffd60a", top: "#8a6c16", mid: "#4a380c", bot: "#2a2208", bar: "rgba(58, 46, 8, 0.62)" },
+      blue:   { accent: "#0a84ff", top: "#1a3f7a", mid: "#0e2244", bot: "#081018", bar: "rgba(16, 36, 72, 0.62)" },
+      orange: { accent: "#ff9f0a", top: "#7a4010", mid: "#3e2008", bot: "#1c1006", bar: "rgba(80, 40, 8, 0.62)" }
+    };
+    var chartRange: ChartRange = "7";
+    var sqlDb: SqlDatabase | null = null;
+    var SQL_LIB: { Database: new (data?: ArrayBuffer | ArrayLike<number>) => SqlDatabase } | null = null;
+    var memoryStore: { sets: WorkoutSet[] } = { sets: [] };
+    var IDB_NAME = "workout-tracker-web-app";
+    var IDB_STORE = "sqlite";
+    var IDB_KEY = "sets";
+    var SCHED = "workout-tracker-web-app.schedule.v1";
+    var unit: Unit = (localStorage.getItem("workout-tracker-web-app.unit") as Unit) || "kg";
+    var locale: Locale = (localStorage.getItem("workout-tracker-web-app.locale") as Locale) || "zh";
+    var I18N = {
+      zh: { title: "記錄", perf: "表現", charts: "圖表", set: "設定", add: "新增", fromList: "從清單", date: "訓練日期", exercise: "動作", weight: "重量", reps: "次數", addSet: "新增組數", recent: "常用動作", log: "訓練日誌", empty: "尚無紀錄", noList: "尚無課表", noExercises: "尚無動作", noData: "尚無資料", gender: "性別", male: "男", female: "女", lang: "語言", unit: "單位", clear: "全部重設", lists: "課表", load: "Load", save: "Save", bestWeight: "最高重量", volume: "容量", range7: "7天", range14: "14天", range30: "30天", range90: "90天", rangeAll: "全部", rangeCustom: "自訂", todaySummaryTitle: "動作摘要", todaySummaryHint: "點一下看變化", compareLast: "上次", bodyFront: "正面", bodyBack: "背面", muscleSets: "肌群組數", setsWord: "組", partChest: "胸", partBack: "背", partTraps: "上背", partShoulders: "肩", partBiceps: "二頭", partTriceps: "三頭", partCore: "核心", partQuads: "股四", partHamstrings: "腿後", partGlutes: "臀", partCalves: "小腿", bodyUnmatched: "未對應：{names}", other: "其他", vol: "容量", sets: "組", chartsEmptyRange: "無資料", chartsFail: "圖表失敗", todayPieEmpty: "無資料", theme: "主題色", red: "紅", green: "綠", yellow: "黃", blue: "藍", orange: "橙", edit: "編輯", del: "刪", noDay: "這天沒有紀錄", exportJson: "匯出 JSON", back: "返回", deleteList: "刪清單", addItem: "加", create: "建立", logOne: "記", lastTime: "上次", justNow: "剛剛", minAgo: "{n} 分鐘前", hourAgo: "{n} 小時前", dayAgo: "{n} 天前", confirmClear: "重設全部紀錄？", phExercise: "臥推", phWeight: "重量", phReps: "次數", phList: "清單名稱", cancel: "取消", secGeneral: "一般", secData: "資料", secReset: "重設", file: "檔案", setsChart: "組數", loaded: "已載入", saved: "已儲存", added: "已新增一組", loadFail: "無法載入", pullUpdate: "下拉更新", releaseUpdate: "放開以更新", updating: "更新中", newBadge: "新", renameTitle: "改動作名稱", renameFrom: "目前名稱", renameTo: "新名稱", renameBtn: "全部更改", renamed: "已更改", updateTitle: "更新", updateBtn: "檢查更新", editLog: "編輯紀錄", expandAll: "全部展開", collapseAll: "全部收合" },
+      en: { title: "Log", perf: "Performance", charts: "Charts", set: "Settings", add: "Add", fromList: "From list", date: "Session date", exercise: "Exercise", weight: "Weight", reps: "Reps", addSet: "Add set", recent: "Recent", log: "Workout log", empty: "No records", noList: "No lists", noExercises: "No exercises", noData: "No data", gender: "Gender", male: "Male", female: "Female", lang: "Language", unit: "Units", clear: "Reset all", lists: "Lists", load: "Load", save: "Save", bestWeight: "Best weight", volume: "Volume", range7: "7 days", range14: "14 days", range30: "30 days", range90: "90 days", rangeAll: "All", rangeCustom: "Custom", todaySummaryTitle: "Exercise summary", todaySummaryHint: "Tap to see the change", compareLast: "vs last", bodyFront: "Front", bodyBack: "Back", muscleSets: "Sets by muscle", setsWord: "sets", partChest: "Chest", partBack: "Back", partTraps: "Traps", partShoulders: "Shoulders", partBiceps: "Biceps", partTriceps: "Triceps", partCore: "Core", partQuads: "Quads", partHamstrings: "Hamstrings", partGlutes: "Glutes", partCalves: "Calves", bodyUnmatched: "Unmatched: {names}", other: "Other", vol: "Volume", sets: "sets", chartsEmptyRange: "No data", chartsFail: "Chart failed", todayPieEmpty: "No data", theme: "Theme", red: "Red", green: "Green", yellow: "Yellow", blue: "Blue", orange: "Orange", edit: "Edit", del: "Delete", noDay: "No records this day", exportJson: "Export JSON", back: "Back", deleteList: "Delete list", addItem: "Add", create: "Create", logOne: "Log", lastTime: "Last", justNow: "Just now", minAgo: "{n} min ago", hourAgo: "{n} hr ago", dayAgo: "{n} days ago", confirmClear: "Reset all records?", phExercise: "Bench press", phWeight: "Weight", phReps: "Reps", phList: "List name", cancel: "Cancel", secGeneral: "General", secData: "Data", secReset: "Reset", file: "File", setsChart: "Sets", loaded: "Loaded", saved: "Saved", added: "Set added", loadFail: "Could not load", pullUpdate: "Pull to update", releaseUpdate: "Release to update", updating: "Updating", newBadge: "NEW", renameTitle: "Rename exercise", renameFrom: "Current name", renameTo: "New name", renameBtn: "Rename all", renamed: "Renamed", updateTitle: "Update", updateBtn: "Check for updates", editLog: "Edit log", expandAll: "Expand all", collapseAll: "Collapse all" }
+    };
+    function applyLang() {
+      var t = I18N[locale] || I18N.zh;
+      var set = function (id?: any, text?: any) { var el = document.getElementById(id); if (el) el.textContent = text; };
+      var active = document.querySelector(".page.active");
+      var pageId = active ? active.id.replace("page-", "") : "log";
+      var titles = { log: t.title, perf: t.perf, charts: t.charts, set: t.set, lists: t.lists, rename: t.renameTitle, records: t.editLog };
+      set("title", titles[pageId] || t.title);
+      document.querySelectorAll("#logMode button").forEach(function (b?: any) {
+        b.textContent = b.getAttribute("data-mode") === "add" ? t.add : t.fromList;
+      });
+      document.querySelectorAll(".tabs button").forEach(function (b?: any) {
+        var map = { log: t.title, perf: t.perf, charts: t.charts, set: t.set };
+        var label = b.querySelector("span") || b;
+        if (b.getAttribute("data-page") && map[b.getAttribute("data-page")]) {
+          var icon = b.querySelector("i");
+          b.innerHTML = "";
+          if (icon) b.appendChild(icon);
+          b.appendChild(document.createTextNode(map[b.getAttribute("data-page")]));
+        }
+      });
+      var saveIcon = document.getElementById("titleSave");
+      if (saveIcon) {
+        saveIcon.classList.toggle("hidden", pageId !== "log");
+        saveIcon.setAttribute("aria-label", t.save);
+      }
+      set("addBtn", t.addSet);
+      set("loadBtn", t.load);
+      set("saveBtn", t.save);
+      set("clearBtn", t.clear);
+      var ex = document.getElementById("exercise");
+      if (ex) ex.placeholder = t.phExercise;
+      document.querySelectorAll("[data-i18n], [data-i18n-key]").forEach(function (el?: any) {
+        if (el.children && el.children.length) return;
+        var k = el.getAttribute("data-i18n") || el.getAttribute("data-i18n-key");
+        if (k && t[k] != null) el.textContent = t[k];
+      });
+      document.querySelectorAll("#langSeg button").forEach(function (b?: any) {
+        b.classList.toggle("active", b.getAttribute("data-lang") === locale);
+      });
+    }
+    var chartMode: ChartMode = "weight";
+    var logMode = "add";
+
+      var MUSCLE_DATA: MuscleData = {"exercises":{"直腿硬舉":["back","hamstrings","glutes"],"上胸推":["chest","shoulders"],"坐姿胸推":["chest"],"蝴蝶機夾胸":["chest"],"坐姿捲腹":["core"],"啞鈴二頭肌彎舉":["biceps"],"啞鈴跨身錘式彎舉":["biceps"],"啞鈴側飛鳥":["shoulders"],"啞鈴肩推":["shoulders"],"super high row":["back","traps"],"seated leg extension":["quads"],"側平舉夾胸機":["shoulders","chest"],"二頭肌上拉":["biceps"],"面拉":["traps","shoulders"],"坐式蹬腿機":["quads","glutes"],"腰部旋轉機":["core"],"lying leg curl machine":["hamstrings"],"肩推":["shoulders"],"isolated front lat pulldown machine":["back"],"3d multi abductor machine":["glutes"],"上斜槓鈴划船":["back"],"壺鈴擺盪":["glutes","hamstrings","core"],"seated leg curl":["hamstrings"],"坐姿划船":["back"],"三頭肌下壓":["triceps"],"滑輪下拉":["back"],"過頭三頭肌伸展":["triceps"],"bench press":["chest","shoulders","triceps"],"barbell bench press":["chest","shoulders","triceps"],"dumbbell bench press":["chest","shoulders","triceps"],"incline bench press":["chest","shoulders"],"decline bench press":["chest"],"chest press":["chest","shoulders","triceps"],"incline chest press":["chest","shoulders"],"pec deck":["chest"],"cable fly":["chest"],"dumbbell fly":["chest"],"push up":["chest","shoulders","triceps"],"dip":["chest","triceps"],"chest dip":["chest","triceps"],"pull up":["back","biceps"],"chin up":["back","biceps"],"lat pulldown":["back","biceps"],"wide grip lat pulldown":["back"],"close grip lat pulldown":["back","biceps"],"seated row":["back","biceps"],"cable row":["back"],"barbell row":["back","biceps"],"bent over row":["back","biceps"],"dumbbell row":["back","biceps"],"one arm row":["back","biceps"],"t bar row":["back"],"deadlift":["back","glutes","hamstrings"],"romanian deadlift":["back","hamstrings","glutes"],"straight leg deadlift":["back","hamstrings","glutes"],"good morning":["back","hamstrings","glutes"],"shrug":["traps"],"face pull":["traps","shoulders"],"pullover":["back","chest"],"overhead press":["shoulders","triceps"],"military press":["shoulders","triceps"],"shoulder press":["shoulders","triceps"],"dumbbell shoulder press":["shoulders","triceps"],"arnold press":["shoulders"],"lateral raise":["shoulders"],"front raise":["shoulders"],"rear delt fly":["shoulders","traps"],"reverse fly":["shoulders","traps"],"upright row":["shoulders","traps"],"bicep curl":["biceps"],"barbell curl":["biceps"],"dumbbell curl":["biceps"],"hammer curl":["biceps"],"preacher curl":["biceps"],"concentration curl":["biceps"],"cable curl":["biceps"],"incline curl":["biceps"],"tricep pushdown":["triceps"],"tricep extension":["triceps"],"overhead tricep extension":["triceps"],"skull crusher":["triceps"],"close grip bench press":["triceps","chest"],"tricep dip":["triceps","chest"],"kickback":["triceps"],"squat":["quads","glutes"],"back squat":["quads","glutes"],"front squat":["quads","glutes","core"],"goblet squat":["quads","glutes"],"hack squat":["quads","glutes"],"leg press":["quads","glutes"],"leg extension":["quads"],"lunge":["quads","glutes"],"walking lunge":["quads","glutes"],"bulgarian split squat":["quads","glutes"],"step up":["quads","glutes"],"leg curl":["hamstrings"],"lying leg curl":["hamstrings"],"hip thrust":["glutes","hamstrings"],"glute bridge":["glutes"],"cable kickback":["glutes"],"hip abduction":["glutes"],"hip adduction":["glutes"],"calf raise":["calves"],"seated calf raise":["calves"],"standing calf raise":["calves"],"plank":["core"],"crunch":["core"],"sit up":["core"],"leg raise":["core"],"hanging leg raise":["core"],"russian twist":["core"],"ab wheel":["core"],"cable crunch":["core"],"woodchop":["core"],"kettlebell swing":["glutes","hamstrings","core"],"臥推":["chest","shoulders","triceps"],"槓鈴臥推":["chest","shoulders","triceps"],"啞鈴臥推":["chest","shoulders","triceps"],"上斜臥推":["chest","shoulders"],"下斜臥推":["chest"],"胸推":["chest","shoulders","triceps"],"上斜胸推":["chest","shoulders"],"夾胸":["chest"],"滑輪夾胸":["chest"],"啞鈴飛鳥":["chest"],"伏地挺身":["chest","shoulders","triceps"],"雙槓":["chest","triceps"],"引體向上":["back","biceps"],"反手引體":["back","biceps"],"寬握下拉":["back"],"窄握下拉":["back","biceps"],"滑輪划船":["back"],"槓鈴划船":["back","biceps"],"俯身划船":["back","biceps"],"啞鈴划船":["back","biceps"],"單臂划船":["back","biceps"],"硬舉":["back","glutes","hamstrings"],"羅馬尼亞硬舉":["back","hamstrings","glutes"],"早安式":["back","hamstrings","glutes"],"聳肩":["traps"],"上拉":["back","chest"],"軍事推舉":["shoulders","triceps"],"阿諾肩推":["shoulders"],"側平舉":["shoulders"],"前平舉":["shoulders"],"後束飛鳥":["shoulders","traps"],"反向飛鳥":["shoulders","traps"],"直立划船":["shoulders","traps"],"二頭彎舉":["biceps"],"槓鈴彎舉":["biceps"],"啞鈴彎舉":["biceps"],"錘式彎舉":["biceps"],"牧師椅彎舉":["biceps"],"集中彎舉":["biceps"],"滑輪彎舉":["biceps"],"上斜彎舉":["biceps"],"三頭下壓":["triceps"],"三頭伸展":["triceps"],"過頭三頭伸展":["triceps"],"窄握臥推":["triceps","chest"],"三頭屈伸":["triceps"],"深蹲":["quads","glutes"],"背蹲":["quads","glutes"],"前蹲":["quads","glutes","core"],"高腳杯深蹲":["quads","glutes"],"哈克深蹲":["quads","glutes"],"腿推":["quads","glutes"],"蹬腿":["quads","glutes"],"腿伸展":["quads"],"弓步":["quads","glutes"],"行走弓步":["quads","glutes"],"保加利亞分腿蹲":["quads","glutes"],"登階":["quads","glutes"],"腿彎舉":["hamstrings"],"俯臥腿彎舉":["hamstrings"],"臀推":["glutes","hamstrings"],"臀橋":["glutes"],"滑輪後踢":["glutes"],"髖外展":["glutes"],"髖內收":["glutes"],"提踵":["calves"],"坐姿提踵":["calves"],"站姿提踵":["calves"],"平板支撐":["core"],"捲腹":["core"],"仰臥起坐":["core"],"抬腿":["core"],"懸垂抬腿":["core"],"俄羅斯轉體":["core"],"健腹輪":["core"],"滑輪捲腹":["core"],"伐木":["core"]},"keywords":{"chest":["bench","chest press","chest","pec","pec deck","flye","fly","push-up","pushup","push up","dip","臥推","胸推","夾胸","上胸","伏地挺身","飛鳥"],"back":["row","pull-up","pullup","pull up","pulldown","lat","deadlift","划船","引體","引体","下拉","硬舉","硬拉","pullover","high row","上拉"],"traps":["face pull","facepull","face-pull","shrug","trap","面拉","臉拉","聳肩","斜方","upright row"],"shoulders":["shoulder","ohp","overhead press","lateral","側飛","側平舉","front raise","rear delt","reverse fly","military","upright","肩推","推舉","前平舉","後束","面拉","臉拉","upright row","側飛鳥"],"biceps":["bicep","biceps","hammer curl","preacher","curl","彎舉","二頭","二頭上拉"],"triceps":["tricep","triceps","skull","pushdown","overhead extension","三頭","臂屈伸","下壓","過頭","伸展"],"core":["plank","crunch","abs","core","sit-up","situp","腹","核心","仰臥","平板","捲腹","卷腹","twist","旋轉","擺盪","swing","健腹","leg raise","woodchop"],"quads":["squat","lunge","leg press","leg extension","hack","bulgarian","深蹲","弓步","腿推","股四","腿伸","蹬腿","登階","腿伸展"],"hamstrings":["leg curl","hamstring","rdl","romanian","good morning","腿彎","腿後","腿后","硬舉","硬拉"],"glutes":["hip thrust","glute","kickback","abductor","臀","橋式","深蹲","硬舉","硬拉","蹬腿","擺盪","swing","髖","abduction","adduction"],"calves":["calf","calves","小腿","提踵"]}};
+      var BODY_PARTS = [
+        { id: "chest", label: "partChest" },
+        { id: "back", label: "partBack" },
+        { id: "traps", label: "partTraps" },
+        { id: "shoulders", label: "partShoulders" },
+        { id: "biceps", label: "partBiceps" },
+        { id: "triceps", label: "partTriceps" },
+        { id: "core", label: "partCore" },
+        { id: "quads", label: "partQuads" },
+        { id: "hamstrings", label: "partHamstrings" },
+        { id: "glutes", label: "partGlutes" },
+        { id: "calves", label: "partCalves" }
+      ];
+
+      function loadMuscleData() {
+        return fetch("muscles.json", { cache: "no-store" }).then(function (res?: any) {
+          if (!res.ok) throw new Error("muscles");
+          return res.json();
+        }).then(function (data?: any) {
+          if (data && (data.exercises || data.keywords)) MUSCLE_DATA = data;
+        }).catch(function () {
+          return fetch("./muscles.json", { cache: "reload" }).then(function (res?: any) {
+            if (!res.ok) throw new Error("muscles");
+            return res.json();
+          }).then(function (data?: any) {
+            if (data && (data.exercises || data.keywords)) MUSCLE_DATA = data;
+          });
+        }).catch(function () {});
+      }
+
+      function keywordHit(text?: any, word?: any) {
+        if (/[a-z0-9]/i.test(word) && !/[\u3400-\u9fff]/.test(word)) {
+          var safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+          return new RegExp("(^|[^a-z0-9])" + safe + "(?![a-z0-9])", "i").test(text);
+        }
+        return text.indexOf(word) !== -1;
+      }
+      function classifyBodyParts(name?: any) {
+        var text = String(name || "").trim();
+        var lower = text.toLowerCase().replace(/\s+/g, " ");
+        if (!classifyBodyParts.cache || classifyBodyParts.token !== MUSCLE_DATA) {
+          classifyBodyParts.cache = {};
+          classifyBodyParts.token = MUSCLE_DATA;
+        }
+        if (classifyBodyParts.cache[lower]) return classifyBodyParts.cache[lower];
+        var exact = MUSCLE_DATA.exercises || {};
+        var exactHit = exact[text] || exact[lower];
+        if (!exactHit) {
+          Object.keys(exact).some(function (k?: any) {
+            if (String(k).trim().toLowerCase() === lower) { exactHit = exact[k]; return true; }
+            return false;
+          });
+        }
+        if (exactHit) {
+          classifyBodyParts.cache[lower] = exactHit.slice();
+          return classifyBodyParts.cache[lower];
+        }
+        var keys = MUSCLE_DATA.keywords || {};
+        var matched = [];
+        Object.keys(keys).forEach(function (id?: any) {
+          (keys[id] || []).forEach(function (word?: any) {
+            var w = String(word || "").trim().toLowerCase();
+            if (!w || !keywordHit(lower, w)) return;
+            matched.push({ id: id, word: w });
+          });
+        });
+        var kept = matched.filter(function (m?: any) {
+          return !matched.some(function (other?: any) {
+            return other.word.length > m.word.length && other.word.indexOf(m.word) !== -1;
+          });
+        });
+        var hits = [];
+        kept.forEach(function (m?: any) { if (hits.indexOf(m.id) === -1) hits.push(m.id); });
+        classifyBodyParts.cache[lower] = hits;
+        return hits;
+      }
+
+      function bodyColor(amount?: any, max?: any) {
+        if (!amount || !max) return "#8e8e93";
+        var t = Math.max(0.12, Math.min(1, amount / max));
+        var light = [255, 186, 176];
+        var dark = [92, 8, 8];
+        var r = Math.round(light[0] + (dark[0] - light[0]) * t);
+        var g = Math.round(light[1] + (dark[1] - light[1]) * t);
+        var b = Math.round(light[2] + (dark[2] - light[2]) * t);
+        return "rgb(" + r + "," + g + "," + b + ")";
+      }
+
+      function renderBodyMap(sets?: any, root?: any) {
+        var scope = root || document;
+        var totals = {};
+        var unmatched = {};
+        var grand = 0;
+        BODY_PARTS.forEach(function (part?: any) { totals[part.id] = 0; });
+        sets.forEach(function (set?: any) {
+          var volume = (Number(set.weight) || 0) * (Number(set.reps) || 0);
+          if (volume <= 0) volume = Number(set.reps) || 1;
+          var parts = classifyBodyParts(set.exercise);
+          if (!parts.length) {
+            unmatched[String(set.exercise || "").trim()] = true;
+            return;
+          }
+          var share = volume / parts.length;
+          parts.forEach(function (id?: any) { totals[id] += share; });
+          grand += volume;
+        });
+        var pct = {};
+        var maxVol = 0;
+        BODY_PARTS.forEach(function (part?: any) { if (totals[part.id] > maxVol) maxVol = totals[part.id]; });
+        BODY_PARTS.forEach(function (part?: any) {
+          pct[part.id] = grand > 0 ? Math.round((totals[part.id] / grand) * 100) : 0;
+          scope.querySelectorAll('.body-region[data-part="' + part.id + '"]').forEach(function (node?: any) {
+            var color = bodyColor(totals[part.id], maxVol);
+            node.setAttribute("fill", color);
+            node.style.fill = color;
+            node.style.fillOpacity = totals[part.id] > 0 ? "0.86" : "0.92";
+            node.classList.toggle("hot", totals[part.id] > 0);
+          });
+        });
+        scope.querySelectorAll(".body-glow").forEach(function (el?: any) {
+          var id = el.getAttribute("data-glow");
+          el.classList.toggle("on", (pct[id] || 0) > 0);
+        });
+        scope.querySelectorAll(".body-pct").forEach(function (el?: any) {
+          var id = el.getAttribute("data-part");
+          var value = pct[id] || 0;
+          var strong = el.querySelector("b");
+          if (strong) strong.textContent = value + "%";
+          else el.textContent = value + "%";
+          el.classList.toggle("on", value > 0);
+        });
+        var names = Object.keys(unmatched).filter(Boolean);
+        var box = scope.querySelector(".body-unmatched");
+        if (box) {
+          box.textContent = names.length ? t("bodyUnmatched", { names: names.join(", ") }) : "";
+        }
+        layoutBodyLines(scope);
+      }
+
+      function layoutBodyLines(root?: any) {
+        var scope = root || document;
+        var pending = false;
+        scope.querySelectorAll(".body-stage").forEach(function (stage?: any) {
+          var svg = stage.querySelector(".body-lines");
+          var art = stage.querySelector(".body-svg:not(.is-off)");
+          if (!svg || !art) return;
+          var sr = stage.getBoundingClientRect();
+          if (!sr.width || !sr.height) return;
+          svg.setAttribute("viewBox", "0 0 " + sr.width + " " + sr.height);
+          svg.innerHTML = "";
+          var regions = {};
+          art.querySelectorAll(".body-region").forEach(function (node?: any) {
+            var id = node.getAttribute("data-part");
+            var r = node.getBoundingClientRect();
+            if (!r.width || !r.height) return;
+            var box = { left: r.left - sr.left, right: r.right - sr.left, top: r.top - sr.top, bottom: r.bottom - sr.top };
+            if (!regions[id]) regions[id] = [];
+            regions[id].push(box);
+          });
+          var sides = { left: [], right: [] };
+          stage.querySelectorAll(".body-pct").forEach(function (label?: any) {
+            var id = label.getAttribute("data-part");
+            var boxes = regions[id];
+            if (!boxes) return;
+            var side = label.getAttribute("data-side") === "left" ? "left" : "right";
+            var cy = 0;
+            boxes.forEach(function (b?: any) { cy += (b.top + b.bottom) / 2; });
+            sides[side].push({ label: label, id: id, y: cy / boxes.length });
+          });
+          ["left", "right"].forEach(function (side?: any) {
+            var items = sides[side].sort(function (a?: any, b?: any) { return a.y - b.y; });
+            var gap = 58;
+            for (var i = 1; i < items.length; i++) {
+              if (items[i].y - items[i - 1].y < gap) items[i].y = items[i - 1].y + gap;
+            }
+            var last = items[items.length - 1];
+            if (last && last.y > sr.height - 24) {
+              var shift = last.y - (sr.height - 24);
+              for (var j = items.length - 1; j >= 0; j--) {
+                items[j].y -= shift;
+                if (j > 0 && items[j].y - items[j - 1].y < gap) items[j - 1].y = items[j].y - gap;
+              }
+            }
+            items.forEach(function (item?: any) { item.label.style.top = item.y + "px"; });
+          });
+          stage.querySelectorAll(".body-pct").forEach(function (label?: any) {
+            var id = label.getAttribute("data-part");
+            var boxes = regions[id];
+            if (!boxes) return;
+            var lr = label.getBoundingClientRect();
+            var onLeft = label.getAttribute("data-side") === "left";
+            var lx = onLeft ? (lr.right - sr.left) : (lr.left - sr.left);
+            var ly = lr.top - sr.top + lr.height / 2;
+            var best = null;
+            boxes.forEach(function (b?: any) {
+              var edgeX = onLeft ? b.left : b.right;
+              var edgeY = Math.max(b.top, Math.min(b.bottom, ly));
+              var dist = Math.abs(edgeX - lx);
+              if (!best || dist < best.dist) best = { x: edgeX, y: edgeY, dist: dist };
+            });
+            if (!best) return;
+            var elbow = onLeft ? Math.min(best.x - 6, lx + 10) : Math.max(best.x + 6, lx - 10);
+            var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+            path.setAttribute("d", "M" + best.x + " " + best.y + " L" + elbow + " " + best.y + " L" + lx + " " + ly);
+            path.setAttribute("fill", "none");
+            path.setAttribute("stroke", label.classList.contains("on") ? "rgba(255,255,255,0.72)" : "#6d6d72");
+            path.setAttribute("stroke-width", "1.4");
+            svg.appendChild(path);
+            var mark = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            mark.setAttribute("cx", best.x);
+            mark.setAttribute("cy", best.y);
+            mark.setAttribute("r", "3.5");
+            mark.setAttribute("fill", label.classList.contains("on") ? "rgba(255,255,255,0.85)" : "#6d6d72");
+            svg.appendChild(mark);
+          });
+        });
+        if (pending) setTimeout(function () { layoutBodyLines(root); }, 150);
+      }
+
+      function todayPieSeries(sets?: any, index?: any) {
+        var day = viewDate();
+        var byName = {};
+        sets.forEach(function (set?: any) {
+          if (set.date !== day) return;
+          var name = String(set.exercise || "").trim();
+          if (!name) return;
+          var key = name.toLowerCase();
+          if (!byName[key]) byName[key] = { name: name, volume: 0, sets: 0 };
+          byName[key].volume += (Number(set.weight) || 0) * (Number(set.reps) || 0);
+          byName[key].sets += 1;
+        });
+        var lookup = index || sessionIndex(sets);
+        return Object.keys(byName).sort(function (a?: any, b?: any) {
+          return byName[b].volume - byName[a].volume;
+        }).map(function (key?: any) {
+          var row = byName[key];
+          var prev = previousFromIndex(lookup, row.name, day);
+          row.prevVolume = prev ? prev.volume : null;
+          row.prevSets = prev ? prev.sets : null;
+          row.changePct = volumeChangePct(row.volume, row.prevVolume);
+          row.setsChangePct = volumeChangePct(row.sets, row.prevSets);
+          return row;
+        });
+      }
+
+      function pieRows(rows?: any) {
+        if (rows.length <= 10) return rows;
+        var head = rows.slice(0, 10);
+        var rest = rows.slice(10);
+        var other = rest.reduce(function (acc?: any, row?: any) {
+          acc.volume += row.volume;
+          acc.sets += row.sets;
+          return acc;
+        }, { name: t("other"), volume: 0, sets: 0 });
+        head.push(other);
+        return head;
+      }
+
+      function pieOptions(rows?: any) {
+        var series = rows.map(function (row?: any) {
+          var volume = Number(row.volume) || 0;
+          if (volume > 0) return Number(round1(fromKg(volume))) || volume;
+          return Number(row.sets) || 1;
+        });
+        return {
+          chart: {
+            type: "pie",
+            height: 280,
+            width: "100%",
+            background: "transparent",
+            toolbar: { show: false },
+            fontFamily: "Noto Sans TC, PingFang TC, Microsoft JhengHei, Segoe UI, sans-serif",
+            animations: { enabled: false }
+          },
+          theme: { mode: "dark" },
+          colors: ["#3dff9a", "#2bd4ff", "#ffc857", "#ff5d73", "#c084fc", "#fb923c", "#67e8f9", "#f472b6"],
+          labels: rows.map(function (row?: any) { return row.name; }),
+          series: series,
+          legend: {
+            position: "bottom",
+            labels: { colors: "#8b9bb0" }
+          },
+          stroke: { width: 1, colors: ["#0b0f14"] },
+          dataLabels: {
+            enabled: true,
+            style: { fontSize: "12px", fontWeight: 700 }
+          },
+          tooltip: {
+            theme: "dark",
+            y: {
+              formatter: function (value?: any, opts?: any) {
+                var row = rows[opts.seriesIndex];
+                return formatVolume(row.volume) + " " + t("vol") + " · " + row.sets + " " + t("sets");
+              }
+            }
+          }
+        };
+      }
+
+      function rangePieSeries(sets?: any) {
+        var byName = {};
+        sets.forEach(function (set?: any) {
+          var name = String(set.exercise || "").trim();
+          if (!name) return;
+          var key = name.toLowerCase();
+          if (!byName[key]) byName[key] = { name: name, volume: 0, sets: 0 };
+          byName[key].volume += (Number(set.weight) || 0) * (Number(set.reps) || 0);
+          byName[key].sets += 1;
+        });
+        return Object.keys(byName).sort(function (a?: any, b?: any) {
+          return byName[b].volume - byName[a].volume;
+        }).map(function (key?: any) { return byName[key]; });
+      }
+
+      function renderRangePie(sets?: any) {
+        var mount = document.getElementById("rangePieMount");
+        if (!mount) return;
+        var rows = pieRows(rangePieSeries(sets));
+        if (!rows.length) {
+          mount.innerHTML = "<div class=\"empty-state\">" + escapeHtml(t("chartsEmptyRange")) + "</div>";
+          return;
+        }
+        if (typeof ApexCharts === "undefined") {
+          mount.innerHTML = "<div class=\"empty-state\">" + escapeHtml(t("chartsFail")) + "</div>";
+          return;
+        }
+        mount.innerHTML = "";
+        var chart = new ApexCharts(mount, pieOptions(rows));
+        chart.render();
+        chartInstances.push(chart);
+      }
+
+      function renderTodayPie(sets?: any) {
+        var mount = document.getElementById("todayPieMount");
+        if (!mount) return;
+        destroyCharts();
+        var rows = pieRows(todayPieSeries(sets)).filter(function (row?: any) {
+          return (Number(row.volume) || 0) > 0 || (Number(row.sets) || 0) > 0;
+        });
+        if (!rows.length) {
+          mount.innerHTML = "<div class=\"empty-state\">" + escapeHtml(t("todayPieEmpty")) + "</div>";
+          todayDirty = false;
+          return;
+        }
+        if (typeof ApexCharts === "undefined") {
+          mount.innerHTML = "<div class=\"empty-state\">" + escapeHtml(t("chartsFail")) + "</div>";
+          todayDirty = false;
+          return;
+        }
+        mount.innerHTML = "";
+        var chart = new ApexCharts(mount, pieOptions(rows));
+        chart.render().then(function () {
+          try { chart.resize(); } catch (err) {}
+        });
+        chartInstances.push(chart);
+        todayDirty = false;
+      }
+
+
+      function t(key?: any, vars?: any) {
+        var pack = (typeof I18N !== "undefined" && (I18N[locale] || I18N.zh)) || {};
+        var s = pack[key] != null ? pack[key] : key;
+        if (vars) Object.keys(vars).forEach(function (k?: any) { s = String(s).replace("{" + k + "}", vars[k]); });
+        return s;
+      }
+      function escapeHtml(s?: any) {
+        return String(s || "").replace(/[&<>\"]/g, function (c?: any) {
+          if (c === "&") return "\u0026amp;";
+          if (c === "<") return "\u003c";
+          if (c === ">") return "\u003e";
+          return "\u0022";
+        });
+      }
+      function updateBodyMaps() {
+        var page = document.querySelector(".page.active");
+        var id = page ? page.id : "";
+        var sets = memoryStore.sets;
+        if (id === "page-perf") {
+          var perfDate = document.getElementById("perfDate").value || today();
+          var perfSets = [];
+          for (var i = 0; i < sets.length; i++) if (sets[i].date === perfDate) perfSets.push(sets[i]);
+          renderBodyMap(perfSets, document.getElementById("perfBodyMap"));
+        } else if (id === "page-charts") {
+          var ranged = [];
+          for (var j = 0; j < sets.length; j++) if (inRange(sets[j].date)) ranged.push(sets[j]);
+          renderBodyMap(ranged, document.getElementById("chartsBodyMap"));
+        }
+      }
+    function idbOpen() {
+      return new Promise(function (resolve?: any, reject?: any) {
+        var req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = function () {
+          if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE);
+        };
+        req.onsuccess = function () { resolve(req.result); };
+        req.onerror = function () { reject(req.error); };
+      });
+    }
+    function idbGet() {
+      return idbOpen().then(function (db?: any) {
+        return new Promise(function (resolve?: any, reject?: any) {
+          var tx = db.transaction(IDB_STORE, "readonly");
+          var req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess = function () { resolve(req.result || null); };
+          req.onerror = function () { reject(req.error); };
+        });
+      });
+    }
+    function idbPut(bytes?: any) {
+      return idbOpen().then(function (db?: any) {
+        return new Promise(function (resolve?: any, reject?: any) {
+          var tx = db.transaction(IDB_STORE, "readwrite");
+          tx.objectStore(IDB_STORE).put(bytes, IDB_KEY);
+          tx.oncomplete = function () { resolve(); };
+          tx.onerror = function () { reject(tx.error); };
+        });
+      });
+    }
+    function ensureSchema() {
+      sqlDb.run("CREATE TABLE IF NOT EXISTS sets (id TEXT PRIMARY KEY, exercise TEXT NOT NULL, weight REAL NOT NULL, reps INTEGER NOT NULL, date TEXT NOT NULL, created_at INTEGER NOT NULL)");
+      sqlDb.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+    }
+    function normalizeLists(raw?: any) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map(function (item?: any) {
+        if (!item || typeof item !== "object") return null;
+        var exercises = Array.isArray(item.exercises) ? item.exercises.map(function (n?: any) { return String(n || "").trim(); }).filter(Boolean) : [];
+        return { name: String(item.name || "List"), exercises: exercises };
+      }).filter(Boolean);
+    }
+    function writeListsSql(lists?: any) {
+      if (!sqlDb) return;
+      ensureSchema();
+      sqlDb.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('lists', ?)", [JSON.stringify(normalizeLists(lists))]);
+    }
+    function readListsSql() {
+      if (!sqlDb) return null;
+      try {
+        var stmt = sqlDb.prepare("SELECT value FROM meta WHERE key = 'lists'");
+        var found = stmt.step();
+        var value = found ? stmt.getAsObject().value : null;
+        stmt.free();
+        if (value == null) return null;
+        var data = JSON.parse(String(value));
+        return Array.isArray(data) ? normalizeLists(data) : null;
+      } catch (e) { return null; }
+    }
+    function rowsFromSql() {
+      if (!sqlDb) return [];
+      var stmt = sqlDb.prepare("SELECT id, exercise, weight, reps, date, created_at FROM sets");
+      var rows = [];
+      while (stmt.step()) {
+        var row = stmt.getAsObject();
+        rows.push({ id: String(row.id), exercise: String(row.exercise || ""), weight: Number(row.weight) || 0, reps: Number(row.reps) || 0, date: String(row.date || ""), createdAt: Number(row.created_at) || 0 });
+      }
+      stmt.free();
+      return rows;
+    }
+    function replaceSqlSets(sets?: any) {
+      if (!sqlDb) return false;
+      sqlDb.run("BEGIN");
+      sqlDb.run("DELETE FROM sets");
+      var stmt = sqlDb.prepare("INSERT INTO sets (id, exercise, weight, reps, date, created_at) VALUES (?, ?, ?, ?, ?, ?)");
+      sets.forEach(function (set?: any) {
+        stmt.run([String(set.id), String(set.exercise || ""), Number(set.weight) || 0, Math.floor(Number(set.reps) || 0), String(set.date || ""), Number(set.createdAt) || Date.now()]);
+      });
+      stmt.free();
+      sqlDb.run("COMMIT");
+      return true;
+    }
+    var persistTimer = 0;
+    function flushSql() {
+      if (!sqlDb) return;
+      clearTimeout(persistTimer);
+      persistTimer = 0;
+      try {
+        replaceSqlSets(memoryStore.sets);
+        writeListsSql(loadSched());
+        idbPut(sqlDb.export());
+      } catch (e) {}
+    }
+    function persistSql() {
+      if (!sqlDb) return;
+      clearTimeout(persistTimer);
+      persistTimer = setTimeout(flushSql, 400);
+    }
+    function loadSets() { return memoryStore.sets.slice(); }
+    function saveSets(sets?: any) {
+      memoryStore.sets = sets.slice();
+      if (sqlDb) persistSql();
+      else { try { localStorage.setItem("workout-tracker-web-app.sets.v1", JSON.stringify(sets)); } catch (e) {} }
+    }
+    function loadScript(src?: any) {
+      if (!loadScript.cache) loadScript.cache = {};
+      if (loadScript.cache[src]) return loadScript.cache[src];
+      loadScript.cache[src] = new Promise(function (resolve?: any, reject?: any) {
+        var s = document.createElement("script");
+        s.src = src;
+        s.async = true;
+        s.onload = function () { resolve(); };
+        s.onerror = function () { loadScript.cache[src] = null; reject(new Error(src)); };
+        document.head.appendChild(s);
+      });
+      return loadScript.cache[src];
+    }
+    function ensureMaps(root?: any) {
+      if (!root) return Promise.resolve();
+      var figures = root.querySelectorAll(".body-figure[data-src]");
+      var pending = [];
+      figures.forEach(function (fig?: any) {
+        if (fig.getAttribute("data-loaded") === "done") return;
+        if (fig._promise) { pending.push(fig._promise); return; }
+        fig.innerHTML = '<div class="spin"></div>';
+        var p = fetch(fig.getAttribute("data-src")).then(function (r?: any) {
+          if (!r.ok) throw new Error("map");
+          return r.text();
+        }).then(function (html?: any) {
+          var parsed = new DOMParser().parseFromString("<div id=\"map-root\">" + html + "</div>", "text/html");
+          var root = parsed.getElementById("map-root");
+          fig.innerHTML = "";
+          if (root) while (root.firstChild) fig.appendChild(root.firstChild);
+          fig.setAttribute("data-loaded", "done");
+          applyGender();
+        }).catch(function () {
+          fig.innerHTML = "";
+          fig.removeAttribute("data-loaded");
+          fig._promise = null;
+        });
+        fig._promise = p;
+        pending.push(p);
+      });
+      return Promise.all(pending);
+    }
+    function hideBoot() {
+      var boot = document.getElementById("boot");
+      if (boot) boot.classList.add("hidden");
+    }
+    function initSql() {
+      if (typeof initSqlJs !== "function") return Promise.resolve();
+      return initSqlJs({ locateFile: function (f?: any) { return "vendor/" + f; } }).then(function (SQL?: any) {
+        SQL_LIB = SQL;
+        return idbGet().catch(function () { return null; }).then(function (saved?: any) {
+          sqlDb = saved ? new SQL.Database(new Uint8Array(saved)) : new SQL.Database();
+          ensureSchema();
+          var rows = rowsFromSql();
+          if (rows.length) memoryStore.sets = rows;
+          else {
+            try {
+              var legacy = JSON.parse(localStorage.getItem("workout-tracker-web-app.sets.v1") || "[]");
+              if (Array.isArray(legacy) && legacy.length) { memoryStore.sets = legacy; replaceSqlSets(legacy); persistSql(); }
+            } catch (e) {}
+          }
+        });
+      }).catch(function () { sqlDb = null; });
+    }
+    function loadSched() {
+      try {
+        var raw = JSON.parse(localStorage.getItem(SCHED) || "[]");
+        if (Array.isArray(raw) && raw.length && typeof raw[0] === "string") {
+          return [{ name: "List", exercises: raw }];
+        }
+        return Array.isArray(raw) ? raw : [];
+      } catch (e) { return []; }
+    }
+    function saveSched(lists?: any) {
+      var clean = normalizeLists(lists);
+      localStorage.setItem(SCHED, JSON.stringify(clean));
+      try { writeListsSql(clean); persistSql(); } catch (e) {}
+    }
+    function today() {
+      var d = new Date();
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+    function toKg(v?: any) { return unit === "lbs" ? Number(v) / 2.20462 : Number(v); }
+    function fromKg(v?: any) { return unit === "lbs" ? Number(v) * 2.20462 : Number(v); }
+    function fmt(v?: any) { return (Math.round(fromKg(v) * 10) / 10) + " " + unit; }
+
+    function lastSession(exercise?: any, beforeDate?: any) {
+      var name = String(exercise || "").trim().toLowerCase();
+      if (!name || !beforeDate) return null;
+      var byDate = {};
+      loadSets().forEach(function (s?: any) {
+        if (String(s.exercise || "").trim().toLowerCase() !== name) return;
+        if (!s.date || s.date >= beforeDate) return;
+        if (!byDate[s.date]) byDate[s.date] = { sets: 0, vol: 0 };
+        byDate[s.date].sets++;
+        byDate[s.date].vol += (Number(s.weight) || 0) * (Number(s.reps) || 0);
+      });
+      var dates = Object.keys(byDate).sort();
+      if (!dates.length) return null;
+      var d = dates[dates.length - 1];
+      return { date: d, sets: byDate[d].sets, vol: byDate[d].vol };
+    }
+    function deltaLine(sets?: any, vol?: any, prev?: any) {
+      if (!prev || !prev.sets) return "";
+      var setDiff = sets - prev.sets;
+      var volPct = prev.vol ? Math.round(((vol - prev.vol) / prev.vol) * 100) : 0;
+      function bit(n?: any, suffix?: any) {
+        var cls = n > 0 ? "up" : n < 0 ? "down" : "";
+        return "<span class=\"" + cls + "\">" + (n > 0 ? "+" : "") + n + (suffix || "") + "</span>";
+      }
+      return "<div class=\"ex-delta\"><span class=\"ex-delta-label\">" + t("compareLast") + "</span>" + bit(setDiff) + bit(volPct, "%") + "</div>";
+    }
+    function lastWeightFor(exercise?: any, excludeDate?: any) {
+      var name = String(exercise || "").trim().toLowerCase();
+      if (!name) return null;
+      var best = null, bestDate = "";
+      loadSets().forEach(function (s?: any) {
+        if (String(s.exercise || "").trim().toLowerCase() !== name) return;
+        if (!s.date || (excludeDate && s.date >= excludeDate)) return;
+        if (!bestDate || s.date > bestDate || (s.date === bestDate && (Number(s.weight) || 0) > (best || 0))) {
+          bestDate = s.date; best = Number(s.weight) || 0;
+        }
+      });
+      return best;
+    }
+    function showSuggest() {
+      var box = document.getElementById("exerciseSuggest");
+      var input = document.getElementById("exercise");
+      if (!box || !input) return;
+      var q = input.value.trim().toLowerCase();
+      var hits = unique(loadSets()).filter(function (n?: any) {
+        return !q || n.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 30);
+      if (!hits.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.innerHTML = hits.map(function (n?: any) {
+        return "<button type=\"button\" data-pick=\"" + escapeHtml(n) + "\">" + escapeHtml(n) + "</button>";
+      }).join("");
+      box.classList.remove("hidden");
+    }
+    function hideSuggest() {
+      var box = document.getElementById("exerciseSuggest");
+      if (box) box.classList.add("hidden");
+    }
+    function updateLastHint() {
+      var hint = document.getElementById("lastWeightHint");
+      if (!hint) return;
+      var w = lastWeightFor(document.getElementById("exercise").value, document.getElementById("sessionDate").value);
+      hint.textContent = w == null ? "" : t("lastTime") + " " + fmt(w);
+    }
+    function timeAgo(ts?: any) {
+      var d = Date.now() - (Number(ts) || 0);
+      var m = Math.floor(d / 60000);
+      if (m < 1) return t("justNow");
+      if (m < 60) return t("minAgo", { n: m });
+      var h = Math.floor(m / 60);
+      if (h < 24) return t("hourAgo", { n: h });
+      return t("dayAgo", { n: Math.floor(h / 24) });
+    }
+    function applyGender() {
+      document.querySelectorAll(".body-svg").forEach(function (el?: any) {
+        var g = el.getAttribute("data-gender");
+        var hide = !!g && g !== gender;
+        el.classList.toggle("is-off", hide);
+        el.style.display = hide ? "none" : "block";
+      });
+      document.querySelectorAll("#genderSeg button").forEach(function (b?: any) {
+        b.classList.toggle("active", b.getAttribute("data-gender") === gender);
+      });
+    }
+    function applyTheme() {
+      var pack = THEMES[theme] || THEMES.yellow;
+      var root = document.documentElement.style;
+      root.setProperty("--accent", pack.accent);
+      root.setProperty("--bg-top", pack.top);
+      root.setProperty("--bg-mid", pack.mid);
+      root.setProperty("--bg-bot", pack.bot);
+      root.setProperty("--bar", pack.bar);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute("content", pack.bot);
+      document.querySelectorAll("#themeSeg button").forEach(function (b?: any) {
+        b.classList.toggle("active", b.getAttribute("data-theme") === theme);
+      });
+    }
+    function inRange(date?: any) {
+      var day = String(date || "").slice(0, 10);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return false;
+      if (chartRange === "custom") {
+        var fromEl = document.getElementById("chartFrom");
+        var toEl = document.getElementById("chartTo");
+        var from = fromEl && fromEl.value;
+        var to = toEl && toEl.value;
+        if (from && day < from) return false;
+        if (to && day > to) return false;
+        return true;
+      }
+      var days = Number(chartRange) || 7;
+      var now = new Date();
+      var cut = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1));
+      var m = String(cut.getMonth() + 1).padStart(2, "0");
+      var d = String(cut.getDate()).padStart(2, "0");
+      return day >= cut.getFullYear() + "-" + m + "-" + d;
+    }
+    function localDay(d?: any) {
+      var m = String(d.getMonth() + 1).padStart(2, "0");
+      var day = String(d.getDate()).padStart(2, "0");
+      return d.getFullYear() + "-" + m + "-" + day;
+    }
+    function recentNames(sets?: any) {
+      var ordered = sets.slice().sort(function (a?: any, b?: any) {
+        var ta = Number(a.createdAt) || 0;
+        var tb = Number(b.createdAt) || 0;
+        if (tb !== ta) return tb - ta;
+        return String(b.date || "").localeCompare(String(a.date || ""));
+      });
+      var seen = {}, out = [];
+      ordered.forEach(function (s?: any) {
+        var n = String(s.exercise || "").trim();
+        if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push(n); }
+      });
+      return out;
+    }
+    function unique(sets?: any) {
+      var seen = {}, out = [];
+      sets.forEach(function (s?: any) {
+        var n = String(s.exercise || "").trim();
+        if (n && !seen[n.toLowerCase()]) { seen[n.toLowerCase()] = 1; out.push(n); }
+      });
+      return out;
+    }
+    function renderRenameList() {
+      var sel = document.getElementById("renameFrom");
+      if (!sel) return;
+      var current = sel.value;
+      var names = unique(loadSets());
+      sel.innerHTML = names.length
+        ? names.map(function (n?: any) { return "<option value=\"" + escapeHtml(n) + "\">" + escapeHtml(n) + "</option>"; }).join("")
+        : "<option value=\"\">" + escapeHtml(t("noData")) + "</option>";
+      if (current && names.indexOf(current) !== -1) sel.value = current;
+    }
+
+    function newMark(map?: any, exercise?: any, date?: any) {
+      var name = String(exercise || "").trim().toLowerCase();
+      if (!name || !date) return "";
+      return map[name] && map[name] < date ? "" : "<span class=\"badge-new\">" + escapeHtml(t("newBadge")) + "</span>";
+    }
+    function firstDates(sets?: any) {
+      var map = {};
+      sets.forEach(function (s?: any) {
+        var n = String(s.exercise || "").trim().toLowerCase();
+        if (!n || !s.date) return;
+        if (!map[n] || s.date < map[n]) map[n] = s.date;
+      });
+      return map;
+    }
+
+    function render() {
+      safe(function () {
+      var sets = loadSets();
+      var first = firstDates(sets);
+      var date = document.getElementById("sessionDate").value || today();
+      var day = sets.filter(function (s?: any) { return s.date === date; });
+      document.getElementById("logList").innerHTML = day.length
+        ? groupedLog(day, date, first, { openLatest: true, time: true, desc: true })
+        : "<div class=\"muted\">" + t("empty") + "</div>";
+      var names = recentNames(sets);
+      document.getElementById("chips").innerHTML = names.slice(0, 12).map(function (n?: any) {
+        return "<button class=\"chip\" data-chip=\"" + escapeHtml(n) + "\">" + escapeHtml(n) + "</button>";
+      }).join("");
+      var list = document.getElementById("exerciseList");
+      if (list) list.innerHTML = names.map(function (n?: any) { return "<option value=\"" + escapeHtml(n) + "\">"; }).join("");
+      updateLastHint();
+      var page = document.querySelector(".page.active");
+      var pageId = page ? page.id : "page-log";
+      if (pageId === "page-perf") {
+        safe(renderPerf);
+        ensureMaps(document.getElementById("perfBodyMap")).then(function () { safe(updateBodyMaps); });
+      }
+      if (pageId === "page-set" || pageId === "page-lists") safe(renderSched);
+      if (pageId === "page-rename") safe(renderRenameList);
+      if (pageId === "page-records") safe(renderRecords);
+      if (pageId === "page-log" && logMode === "list") safe(renderFromList);
+      if (pageId === "page-charts") {
+        ensureMaps(document.getElementById("chartsBodyMap")).then(function () { safe(updateBodyMaps); });
+        safe(renderCharts);
+      }
+      });
+    }
+
+    var perfReady = false;
+    function trainedDates() {
+      var seen = {};
+      loadSets().forEach(function (s?: any) { if (s.date) seen[s.date] = 1; });
+      return Object.keys(seen).sort();
+    }
+    function groupedLog(list?: any, date?: any, first?: any, opts?: any) {
+      opts = opts || {};
+      var groups = {};
+      var order = [];
+      var latestKey = "";
+      var latestAt = -1;
+      list.forEach(function (s?: any) {
+        var k = s.exercise || "";
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(s);
+        var at = Number(s.createdAt) || 0;
+        if (at >= latestAt) { latestAt = at; latestKey = k; }
+      });
+      if (opts.desc) {
+        order.sort(function (a?: any, b?: any) {
+          var aa = 0, bb = 0;
+          groups[a].forEach(function (s?: any) { aa = Math.max(aa, Number(s.createdAt) || 0); });
+          groups[b].forEach(function (s?: any) { bb = Math.max(bb, Number(s.createdAt) || 0); });
+          return bb - aa;
+        });
+      }
+      var html = order.map(function (k?: any) {
+        var rows = groups[k].slice();
+        if (opts.desc) rows.sort(function (a?: any, b?: any) { return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0); });
+        var open = opts.openLatest ? k === latestKey : false;
+        var vol = 0;
+        rows.forEach(function (s?: any) { vol += (Number(s.weight) || 0) * (Number(s.reps) || 0); });
+        var body = rows.map(function (s?: any) {
+          if (!opts.time) return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div></div>";
+          return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div><span class=\"muted\" data-ago=\"" + (s.createdAt || 0) + "\">" + timeAgo(s.createdAt) + "</span></div>";
+        }).join("");
+        var name = "<b>" + escapeHtml(k) + "</b>" + newMark(first, k, date);
+        var openCls = open ? " open" : "";
+        if (opts.compare) {
+          var prev = lastSession(k, date);
+          return "<div class=\"ex-group" + openCls + "\"><div class=\"ex-head\">" +
+            "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-chevron\"></span></button>" +
+            deltaLine(rows.length, vol, prev) +
+            "</div><div class=\"ex-body\">" + body + "</div></div>";
+        }
+        return "<div class=\"ex-group" + openCls + "\">" +
+          "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-meta\"><span class=\"muted\">" + rows.length + " " + t("setsWord") + "</span><span class=\"ex-chevron\"></span></span></button>" +
+          "<div class=\"ex-body\">" + body + "</div></div>";
+      }).join("");
+      return opts.accordion ? "<div class=\"accordion\">" + html + "</div>" : html;
+    }
+    function renderPerf() {
+      var el = document.getElementById("perfDate");
+      var dates = trainedDates();
+      if (!perfReady) {
+        perfReady = true;
+        if (dates.length) el.value = dates[dates.length - 1];
+      }
+      var date = (el && el.value) || (dates.length ? dates[dates.length - 1] : today());
+      if (dates.length && dates.indexOf(date) === -1) date = dates[dates.length - 1];
+      if (el) {
+        var options = dates.slice().reverse();
+        el.innerHTML = (options.length ? options : [date]).map(function (d?: any) {
+          return "<option value=\"" + d + "\">" + d + "</option>";
+        }).join("");
+        el.value = date;
+      }
+      var sets = loadSets().filter(function (s?: any) { return s.date === date; });
+      var first = firstDates(loadSets());
+      document.getElementById("perfList").innerHTML = sets.length
+        ? groupedLog(sets, date, first, { compare: true })
+        : "<div class=\"muted\">" + t("noDay") + "</div>";
+    }
+    function shiftPerf(dir?: any) {
+      var dates = trainedDates();
+      var el = document.getElementById("perfDate");
+      var cur = el.value || today();
+      var next = "";
+      if (dir < 0) {
+        for (var i = dates.length - 1; i >= 0; i--) if (dates[i] < cur) { next = dates[i]; break; }
+      } else {
+        for (var j = 0; j < dates.length; j++) if (dates[j] > cur) { next = dates[j]; break; }
+      }
+      if (!next) return;
+      el.value = next;
+      renderPerf();
+      updateBodyMaps();
+    }
+    var editingId = null;
+    function closeEdit() {
+      editingId = null;
+      var sheet = document.getElementById("editSheet");
+      if (sheet) sheet.classList.add("hidden");
+    }
+    function editSet(id?: any) {
+      var s = loadSets().filter(function (x?: any) { return x.id === id; })[0];
+      if (!s) return;
+      editingId = id;
+      document.getElementById("editDate").value = s.date || today();
+      document.getElementById("editExercise").value = s.exercise || "";
+      document.getElementById("editWeight").value = String(Math.round(fromKg(s.weight) * 10) / 10);
+      document.getElementById("editReps").value = String(s.reps);
+      document.getElementById("editSheet").classList.remove("hidden");
+    }
+
+    function htmlEscape(s?: any) {
+      return String(s || "").replace(/[&<>\"]/g, function (c?: any) {
+        if (c === "&") return "\u0026amp;";
+        if (c === "<") return "\u003c";
+        if (c === ">") return "\u003e";
+        return "\u0022";
+      });
+    }
+    var exUnits = {};
+    try { exUnits = JSON.parse(localStorage.getItem("workout-tracker-web-app.exUnit") || "{}") || {}; } catch (e) { exUnits = {}; }
+    function unitFor(name?: any) {
+      var key = String(name || "").trim().toLowerCase();
+      var saved = exUnits[key];
+      return saved === "lbs" || saved === "kg" ? saved : unit;
+    }
+    function setExerciseUnit(name?: any, next?: any) {
+      if (next !== "kg" && next !== "lbs") return;
+      var key = String(name || "").trim().toLowerCase();
+      exUnits[key] = next;
+      localStorage.setItem("workout-tracker-web-app.exUnit", JSON.stringify(exUnits));
+      document.querySelectorAll("[data-xn]").forEach(function (b?: any) {
+        if (String(b.getAttribute("data-xn") || "").trim().toLowerCase() !== key) return;
+        b.classList.toggle("active", b.getAttribute("data-xu") === next);
+      });
+      document.querySelectorAll("[data-last-for]").forEach(function (el?: any) {
+        if (String(el.getAttribute("data-last-for") || "").trim().toLowerCase() !== key) return;
+        el.textContent = lastWeightText(name);
+      });
+    }
+    function fmtAs(kg?: any, u?: any) {
+      var n = u === "lbs" ? Number(kg) * 2.20462 : Number(kg);
+      return (Math.round(n * 10) / 10) + " " + u;
+    }
+    function toKgAs(v?: any, u?: any) {
+      return u === "lbs" ? Number(v) / 2.20462 : Number(v);
+    }
+    function exerciseUnitSwitch(name?: any) {
+      var u = unitFor(name);
+      var enc = htmlEscape(name);
+      return "<div class=\"seg ex-unit\"><button type=\"button\" data-xu=\"kg\" data-xn=\"" + enc + "\"" + (u === "kg" ? " class=\"active\"" : "") + ">kg</button><button type=\"button\" data-xu=\"lbs\" data-xn=\"" + enc + "\"" + (u === "lbs" ? " class=\"active\"" : "") + ">lbs</button></div>";
+    }
+    function lastWeightText(name?: any) {
+      var dateEl = document.getElementById("sessionDate");
+      var day = (dateEl && dateEl.value) || today();
+      var w = lastWeightFor(name, day);
+      return w == null ? "" : t("lastTime") + " " + fmtAs(w, unitFor(name));
+    }
+    function showListSuggest(input?: any) {
+      var box = input.parentNode && input.parentNode.querySelector(".list-suggest");
+      if (!box) return;
+      document.querySelectorAll(".list-suggest").forEach(function (el?: any) {
+        if (el !== box) { el.classList.add("hidden"); el.innerHTML = ""; }
+      });
+      var q = input.value.trim().toLowerCase();
+      var hits = unique(loadSets()).filter(function (n?: any) {
+        return !q || n.toLowerCase().indexOf(q) !== -1;
+      }).slice(0, 30);
+      if (!hits.length) { box.classList.add("hidden"); box.innerHTML = ""; return; }
+      box.innerHTML = hits.map(function (n?: any) {
+        return "<button type=\"button\" data-list-pick=\"" + htmlEscape(n) + "\">" + htmlEscape(n) + "</button>";
+      }).join("");
+      box.classList.remove("hidden");
+    }
+    function renderSched() {
+      var lists = loadSched();
+      var html = lists.map(function (item?: any, i?: any) {
+        var rows = (item.exercises || []).map(function (n?: any, j?: any) {
+          var label = htmlEscape(n);
+          var last = lastWeightText(n);
+          return "<div class=\"set sched-row\" data-list=\"" + i + "\"><button type=\"button\" class=\"drag-handle\" aria-label=\"Move\"></button><span class=\"sched-name\">" + label + "</span>" +
+            (last ? "<span class=\"muted sched-last\" data-last-for=\"" + label + "\">" + htmlEscape(last) + "</span>" : "") +
+            exerciseUnitSwitch(n) +
+            "<button type=\"button\" class=\"btn btn-ghost ex-del\" data-sx=\"" + i + ":" + j + "\">×</button></div>";
+        }).join("") || "<div class=\"muted\">" + t("noExercises") + "</div>";
+        var count = (item.exercises || []).length;
+        return "<div style=\"margin-bottom:16px\"><div class=\"list-head\"><b>" + htmlEscape(item.name) + "</b><span class=\"list-count\">" + count + "</span>" +
+          "<button type=\"button\" class=\"btn btn-ghost list-del\" data-sl=\"" + i + "\">" + t("deleteList") + "</button></div>" + rows +
+          "<div class=\"row\"><div class=\"suggest-wrap\" style=\"flex:1;min-width:0\"><input data-se=\"" + i + "\" placeholder=\"" + t("phExercise") + "\" autocomplete=\"off\" /><div class=\"suggest list-suggest hidden\"></div></div><button type=\"button\" class=\"btn\" data-sa=\"" + i + "\">" + t("addItem") + "</button></div></div>";
+      }).join("");
+      document.getElementById("sched").innerHTML = html +
+        "<div class=\"row\"><input id=\"newList\" placeholder=\"" + t("phList") + "\" /><button type=\"button\" class=\"btn\" id=\"addList\">" + t("create") + "</button></div>";
+    }
+
+    function renderFromList() {
+      var host = document.getElementById("fromList");
+      if (!host) return;
+      var savedOpen = {};
+      var savedW = {};
+      var savedR = {};
+      var hadRows = !!host.querySelector(".ex-group");
+      host.querySelectorAll(".ex-group").forEach(function (g?: any) {
+        var btn = g.querySelector("[data-ln]");
+        var key = btn ? btn.getAttribute("data-ln") : "";
+        if (!key) return;
+        if (g.classList.contains("open")) savedOpen[key] = 1;
+        var w = g.querySelector("[data-lw]");
+        var r = g.querySelector("[data-lr]");
+        if (w) savedW[key] = w.value;
+        if (r) savedR[key] = r.value;
+      });
+      var lists = loadSched();
+      if (!lists.length) {
+        host.innerHTML = "<div class=\"muted\">" + (I18N[locale] || I18N.zh).noList + "</div>";
+        return;
+      }
+      var idx = window.__li || 0;
+      if (!lists[idx]) idx = 0;
+      window.__li = idx;
+      var opts = lists.map(function (l?: any, i?: any) {
+        return "<option value=\"" + i + "\"" + (i === idx ? " selected" : "") + ">" + l.name + "</option>";
+      }).join("");
+      var rows = (lists[idx].exercises || []).map(function (n?: any, i?: any) {
+        var last = lastWeightText(n);
+        var open = hadRows ? !!savedOpen[n] : i === 0;
+        var wv = Object.prototype.hasOwnProperty.call(savedW, n) ? savedW[n] : "";
+        var rv = Object.prototype.hasOwnProperty.call(savedR, n) ? savedR[n] : "";
+        return { n: n, i: i, last: last, open: open, wv: wv, rv: rv };
+      });
+      if (rows.length && !rows.some(function (row?: any) { return row.open; })) rows[0].open = true;
+      var htmlRows = rows.map(function (row?: any) {
+        return "<div class=\"ex-group" + (row.open ? " open" : "") + "\">" +
+          "<button type=\"button\" class=\"ex-toggle from-acc\"><span><b>" + htmlEscape(row.n) + "</b></span>" +
+          "<span class=\"ex-meta\"><span class=\"muted\" data-last-for=\"" + htmlEscape(row.n) + "\">" + htmlEscape(row.last) + "</span><span class=\"ex-chevron\"></span></span></button>" +
+          "<div class=\"ex-body\"><div class=\"row\">" +
+          "<input data-lw=\"" + row.i + "\" value=\"" + htmlEscape(row.wv) + "\" placeholder=\"" + t("phWeight") + "\" inputmode=\"decimal\" />" +
+          exerciseUnitSwitch(row.n) +
+          "</div><div class=\"row\">" +
+          "<input data-lr=\"" + row.i + "\" value=\"" + htmlEscape(row.rv) + "\" placeholder=\"" + t("phReps") + "\" inputmode=\"numeric\" />" +
+          "<button type=\"button\" class=\"btn\" data-ll=\"" + row.i + "\" data-ln=\"" + htmlEscape(row.n) + "\" style=\"width:auto\">" + t("logOne") + "</button></div></div></div>";
+      }).join("");
+      host.innerHTML = "<select id=\"listPick\">" + opts + "</select>" +
+        (htmlRows ? "<div class=\"accordion\">" + htmlRows + "</div>" : "<div class=\"muted\">" + t("noExercises") + "</div>");
+    }
+
+    var chartList = [];
+    function clearCharts() {
+      chartList.forEach(function (c?: any) { try { c.destroy(); } catch (err) {} });
+      chartList = [];
+    }
+    var openMuscles = {};
+    function renderMuscleTable(sets?: any) {
+      var el = document.getElementById("muscleSets");
+      if (!el) return;
+      var counts = {};
+      BODY_PARTS.forEach(function (part?: any) { counts[part.id] = 0; });
+      sets.forEach(function (set?: any) {
+        var parts = classifyBodyParts(set.exercise) || [];
+        var seen = {};
+        parts.forEach(function (id?: any) {
+          if (counts[id] == null || seen[id]) return;
+          seen[id] = 1;
+          counts[id] += 1;
+        });
+      });
+      var rows = BODY_PARTS.filter(function (part?: any) { return counts[part.id] > 0; });
+      if (!rows.length) { el.innerHTML = "<div class=\"muted\">" + t("noData") + "</div>"; syncMuscleToggle(); return; }
+      function exercisesFor(partId?: any) {
+        var names = {};
+        var tally = {};
+        sets.forEach(function (set?: any) {
+          var parts = classifyBodyParts(set.exercise) || [];
+          if (parts.indexOf(partId) === -1) return;
+          var name = String(set.exercise || "").trim();
+          if (!name) return;
+          var key = name.toLowerCase();
+          names[key] = name;
+          tally[key] = (tally[key] || 0) + 1;
+        });
+        return Object.keys(tally).map(function (key?: any) {
+          return { name: names[key], sets: tally[key] };
+        }).sort(function (a?: any, b?: any) { return b.sets - a.sets || a.name.localeCompare(b.name); });
+      }
+      el.innerHTML = "<table class=\"muscle-table\"><tbody>" + rows.map(function (part?: any) {
+        var open = !!openMuscles[part.id];
+        var detail = "";
+        if (open) {
+          detail = "<tr class=\"muscle-detail\"><td colspan=\"2\">" + exercisesFor(part.id).map(function (ex?: any) {
+            return "<div class=\"muscle-ex\"><span>" + escapeHtml(ex.name) + "</span><b>" + ex.sets + " " + t("setsWord") + "</b></div>";
+          }).join("") + "</td></tr>";
+        }
+        return "<tr class=\"muscle-row" + (open ? " open" : "") + "\" data-part=\"" + part.id + "\"><td>" + t(part.label) + "</td><td>" + counts[part.id] + " " + t("setsWord") + "</td></tr>" + detail;
+      }).join("") + "</tbody></table>";
+      syncMuscleToggle();
+    }
+    function syncMuscleToggle() {
+      var btn = document.getElementById("muscleToggle");
+      if (!btn) return;
+      var rows = document.querySelectorAll("#muscleSets [data-part]");
+      var allOpen = rows.length > 0;
+      rows.forEach(function (row?: any) { if (!openMuscles[row.getAttribute("data-part")]) allOpen = false; });
+      var key = allOpen ? "collapseAll" : "expandAll";
+      btn.setAttribute("data-i18n", key);
+      btn.textContent = t(key);
+    }
+    function renderCharts() {
+      if (typeof ApexCharts === "undefined") {
+        var host = document.getElementById("charts");
+        if (host && !document.getElementById("chartSpin")) host.insertAdjacentHTML("afterbegin", '<div class="spin" id="chartSpin"></div>');
+        loadScript("vendor/apexcharts.min.js").then(function () { renderCharts(); }).catch(function () {
+          var spin = document.getElementById("chartSpin");
+          if (spin) spin.remove();
+        });
+        return;
+      }
+      var spin = document.getElementById("chartSpin");
+      if (spin) spin.remove();
+      var sets = loadSets().filter(function (s?: any) { return inRange(s.date); });
+      renderMuscleTable(sets);
+      var el = document.getElementById("charts");
+      clearCharts();
+      var by = {};
+      sets.forEach(function (s?: any) {
+        var k = s.exercise;
+        by[k] = by[k] || [];
+        by[k].push(s);
+      });
+      var names = Object.keys(by).sort();
+      var head = document.getElementById("chartsHead");
+      if (head) head.textContent = t(chartMode === "volume" ? "volume" : chartMode === "sets" ? "setsChart" : "bestWeight");
+      if (!names.length) { el.innerHTML = "<div class=\"card\"><div class=\"muted\">" + t("noData") + "</div></div>"; return; }
+      el.innerHTML = names.map(function (n?: any, i?: any) {
+        return "<div class=\"card\"><div class=\"chart-title\">" + escapeHtml(n) + "</div><div id=\"chart-" + i + "\"></div></div>";
+      }).join("");
+      names.forEach(function (n?: any, i?: any) {
+        var pts = by[n].slice().sort(function (a?: any, b?: any) { return a.date < b.date ? -1 : 1; });
+        var keys;
+        var values;
+        if (chartMode === "weight") {
+          var best = {};
+          pts.forEach(function (s?: any) { best[s.date] = Math.max(best[s.date] || 0, Number(s.weight) || 0); });
+          keys = Object.keys(best).sort();
+          values = keys.map(function (d?: any) { return Math.round(fromKg(best[d]) * 10) / 10; });
+        } else if (chartMode === "sets") {
+          var counts = {};
+          pts.forEach(function (s?: any) { counts[s.date] = (counts[s.date] || 0) + 1; });
+          keys = Object.keys(counts).sort();
+          values = keys.map(function (d?: any) { return counts[d]; });
+        } else {
+          var vol = {};
+          pts.forEach(function (s?: any) { vol[s.date] = (vol[s.date] || 0) + (Number(s.weight) || 0) * (Number(s.reps) || 0); });
+          keys = Object.keys(vol).sort();
+          values = keys.map(function (d?: any) { return Math.round(fromKg(vol[d]) * 10) / 10; });
+        }
+        var node = document.getElementById("chart-" + i);
+        if (!node || typeof ApexCharts === "undefined") return;
+        var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ffd60a";
+        var chart = new ApexCharts(node, {
+          chart: { type: "area", height: 220, animations: { enabled: false }, background: "transparent", toolbar: { show: false } },
+          theme: { mode: "dark" },
+          series: [{ name: n, data: values }],
+          xaxis: {
+            type: "category",
+            categories: keys,
+            labels: { rotate: -45, hideOverlappingLabels: true }
+          },
+          colors: [accent],
+          stroke: { width: 2, curve: "straight" },
+          markers: { size: 4, strokeWidth: 0 },
+          fill: {
+            type: "gradient",
+            gradient: { shade: "dark", type: "vertical", shadeIntensity: 0.5, opacityFrom: 0.55, opacityTo: 0.02, stops: [0, 92, 100] }
+          },
+          dataLabels: { enabled: false },
+          tooltip: { intersect: true, shared: false },
+          grid: { borderColor: "rgba(255,255,255,0.08)" }
+        });
+        chart.render().then(function () { try { chart.resize(); } catch (err) {} });
+        chartList.push(chart);
+      });
+    }
+
+    function bind(id?: any, event?: any, fn?: any) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener(event, fn);
+    }
+    function safe(fn?: any) { try { fn(); } catch (err) { console.error(err); } }
+
+    safe(function () { document.getElementById("sessionDate").value = today(); });
+    safe(function () {
+      document.addEventListener("focusin", function (e?: any) {
+        var el = e.target;
+        if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT")) return;
+        setTimeout(function () { try { el.scrollIntoView({ block: "center" }); } catch (err) {} }, 280);
+      });
+    });
+    safe(function () { document.getElementById("perfDate").value = today(); });
+
+    document.querySelectorAll(".tabs button").forEach(function (btn?: any) {
+      btn.addEventListener("click", function () {
+        var page = btn.getAttribute("data-page");
+        document.querySelectorAll(".tabs button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+        document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === "page-" + page); });
+        var scroller = document.querySelector(".pages");
+        if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
+        applyLang();
+        if (page === "perf") {
+          renderPerf();
+          ensureMaps(document.getElementById("perfBodyMap")).then(function () { updateBodyMaps(); });
+        }
+        if (page === "charts") {
+          ensureMaps(document.getElementById("chartsBodyMap")).then(function () { updateBodyMaps(); });
+          renderCharts();
+        }
+        if (page === "set") renderSched();
+        if (page === "log" && logMode === "list") renderFromList();
+      });
+    });
+
+    bind("logMode", "click", function (e?: any) {
+      var btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      logMode = btn.getAttribute("data-mode");
+      document.querySelectorAll("#logMode button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+      document.getElementById("pane-add").classList.toggle("hidden", logMode !== "add");
+      document.getElementById("pane-list").classList.toggle("hidden", logMode !== "list");
+      if (logMode === "list") renderFromList();
+    });
+
+    bind("addBtn", "click", function () {
+      var name = document.getElementById("exercise").value.trim();
+      var w = document.getElementById("weight").value.trim();
+      var r = document.getElementById("reps").value.trim();
+      if (!name || !w || !r) return;
+      var sets = loadSets();
+      sets.push({
+        id: "s" + Date.now(),
+        exercise: name,
+        weight: toKg(w),
+        reps: Number(r),
+        date: document.getElementById("sessionDate").value || today(),
+        createdAt: Date.now()
+      });
+      saveSets(sets);
+      document.getElementById("reps").value = "";
+      render();
+      notify(t("added"));
+    });
+
+    bind("clearExercise", "click", function () {
+      var el = document.getElementById("exercise");
+      if (!el) return;
+      el.value = "";
+      updateLastHint();
+      hideSuggest();
+      el.focus();
+    });
+    document.addEventListener("pointerdown", function (e?: any) {
+      var box = document.getElementById("exerciseSuggest");
+      var input = document.getElementById("exercise");
+      if (!box || box.classList.contains("hidden")) return;
+      if (box.contains(e.target) || e.target === input) return;
+      hideSuggest();
+    });
+    document.addEventListener("pointerdown", function (e?: any) {
+      if (e.target.closest(".list-suggest") || e.target.closest("[data-se]")) return;
+      document.querySelectorAll(".list-suggest").forEach(function (el?: any) {
+        el.classList.add("hidden");
+        el.innerHTML = "";
+      });
+    });
+    (function () {
+      var drag = null;
+      var pages = document.querySelector(".pages");
+      function lockPage(on?: any) {
+        if (pages) pages.style.overflowY = on ? "hidden" : "";
+      }
+      document.addEventListener("pointerdown", function (e?: any) {
+        var box = e.target.closest(".suggest");
+        if (!box || box.classList.contains("hidden")) return;
+        drag = { y: e.clientY, id: e.pointerId, pick: e.target.closest("[data-pick], [data-list-pick]") };
+        lockPage(true);
+      }, true);
+      document.addEventListener("pointermove", function (e?: any) {
+        if (!drag || e.pointerId !== drag.id) return;
+        if (Math.abs(e.clientY - drag.y) > 8) drag.pick = null;
+      }, true);
+      function finish(e?: any) {
+        if (!drag || (e && e.pointerId !== drag.id)) return;
+        var pick = drag.pick;
+        drag = null;
+        lockPage(false);
+        if (!pick) return;
+        var name = pick.getAttribute("data-pick");
+        if (name != null) {
+          var input = document.getElementById("exercise");
+          if (input) input.value = name;
+          updateLastHint();
+          hideSuggest();
+          return;
+        }
+        name = pick.getAttribute("data-list-pick");
+        var wrap = pick.closest(".suggest-wrap");
+        var field = wrap && wrap.querySelector("[data-se]");
+        if (field) field.value = name;
+        var menu = wrap && wrap.querySelector(".list-suggest");
+        if (menu) { menu.classList.add("hidden"); menu.innerHTML = ""; }
+      }
+      document.addEventListener("pointerup", finish, true);
+      document.addEventListener("pointercancel", finish, true);
+    })();
+    bind("exercise", "input", function () { updateLastHint(); showSuggest(); });
+    bind("exercise", "focus", showSuggest);
+    bind("exercise", "change", updateLastHint);
+    bind("sessionDate", "change", function () {
+      updateLastHint();
+      if (logMode === "list") renderFromList();
+    });
+    function syncChartDates() {
+      var box = document.getElementById("chartDates");
+      if (box) box.classList.toggle("hidden", chartRange !== "custom");
+    }
+    var chartDateLock = false;
+    function applyChartRange(next?: any) {
+      chartRange = next || "7";
+      document.querySelectorAll("#chartRange button").forEach(function (x?: any) {
+        x.classList.toggle("active", x.getAttribute("data-range") === chartRange);
+      });
+      syncChartDates();
+      safe(renderCharts);
+      safe(updateBodyMaps);
+    }
+    bind("chartRange", "click", function (e?: any) {
+      var b = e.target.closest("[data-range]");
+      if (!b) return;
+      if (b.getAttribute("data-range") !== "custom") {
+        chartDateLock = true;
+        var fromEl = document.getElementById("chartFrom");
+        var toEl = document.getElementById("chartTo");
+        if (fromEl) fromEl.value = "";
+        if (toEl) toEl.value = "";
+        chartDateLock = false;
+      }
+      applyChartRange(b.getAttribute("data-range"));
+    });
+    function onChartDates() {
+      if (chartDateLock) return;
+      applyChartRange("custom");
+    }
+    bind("chartFrom", "change", onChartDates);
+    bind("chartTo", "change", onChartDates);
+    bind("chartFrom", "input", onChartDates);
+    bind("chartTo", "input", onChartDates);
+    bind("genderSeg", "click", function (e?: any) {
+      var b = e.target.closest("[data-gender]"); if (!b) return;
+      gender = b.getAttribute("data-gender");
+      localStorage.setItem("workout-tracker-web-app.gender", gender);
+      applyGender();
+    applyTheme();
+      updateBodyMaps();
+    });
+    bind("themeSeg", "click", function (e?: any) {
+      var b = e.target.closest("[data-theme]"); if (!b) return;
+      theme = b.getAttribute("data-theme");
+      localStorage.setItem("workout-tracker-web-app.theme", theme);
+      applyTheme();
+      if (document.getElementById("page-charts").classList.contains("active")) renderCharts();
+    });
+    bind("logList", "click", function (e?: any) {
+      var edit = e.target.closest("[data-edit]");
+      if (edit) { editSet(edit.getAttribute("data-edit")); return; }
+      var del = e.target.closest("[data-del]");
+      if (del) {
+        saveSets(loadSets().filter(function (s?: any) { return s.id !== del.getAttribute("data-del"); }));
+        render();
+        return;
+      }
+      var head = e.target.closest(".ex-toggle");
+      if (!head) return;
+      var group = head.closest(".ex-group");
+      if (group) group.classList.toggle("open");
+    });
+
+    bind("chips", "click", function (e?: any) {
+      var btn = e.target.closest("[data-chip]");
+      if (!btn) return;
+      document.getElementById("exercise").value = btn.getAttribute("data-chip");
+      updateLastHint();
+    });
+
+    bind("perfDate", "change", function () { renderPerf(); updateBodyMaps(); });
+    bind("perfPrev", "click", function () { shiftPerf(-1); });
+    bind("perfNext", "click", function () { shiftPerf(1); });
+    bind("perfDays", "click", function (e?: any) {
+      var b = e.target.closest("[data-day]");
+      if (!b) return;
+      document.getElementById("perfDate").value = b.getAttribute("data-day");
+      renderPerf();
+      updateBodyMaps();
+    });
+    var perfDaysEl = document.getElementById("perfDays");
+    if (perfDaysEl) perfDaysEl.addEventListener("touchmove", function (e?: any) { e.stopPropagation(); }, { passive: true });
+    bind("perfList", "click", function (e?: any) {
+      if (e.target.closest(".cmp-val")) return;
+      var head = e.target.closest(".ex-toggle");
+      if (!head) return;
+      var group = head.closest(".ex-group");
+      if (group) group.classList.toggle("open");
+    });
+    var perfListEl = document.getElementById("perfList");
+    if (perfListEl) perfListEl.addEventListener("click", function (e?: any) {
+      var btn = e.target.closest(".cmp-val");
+      if (!btn || !btn.getAttribute("data-alt")) return;
+      e.preventDefault();
+      var box = btn.closest(".ex-stats") || btn;
+      box.querySelectorAll(".cmp-val").forEach(function (item?: any) {
+        var text = item.querySelector(".cmp-text");
+        if (!item.getAttribute("data-alt") || !text) return;
+        var showing = item.getAttribute("data-show") === "alt";
+        item.setAttribute("data-show", showing ? "val" : "alt");
+        text.textContent = showing ? item.getAttribute("data-val") : item.getAttribute("data-alt");
+      });
+    }, true);
+    bind("muscleSets", "click", function (e?: any) {
+      var row = e.target.closest("[data-part]");
+      if (!row) return;
+      var id = row.getAttribute("data-part");
+      if (openMuscles[id]) delete openMuscles[id];
+      else openMuscles[id] = 1;
+      renderMuscleTable(loadSets().filter(function (s?: any) { return inRange(s.date); }));
+    });
+    bind("muscleToggle", "click", function () {
+      var rows = document.querySelectorAll("#muscleSets [data-part]");
+      var allOpen = rows.length > 0;
+      rows.forEach(function (row?: any) { if (!openMuscles[row.getAttribute("data-part")]) allOpen = false; });
+      openMuscles = {};
+      if (!allOpen) rows.forEach(function (row?: any) { openMuscles[row.getAttribute("data-part")] = 1; });
+      renderMuscleTable(loadSets().filter(function (s?: any) { return inRange(s.date); }));
+    });
+    bind("editCancel", "click", closeEdit);
+    bind("editSave", "click", function () {
+      if (!editingId) return;
+      var sets = loadSets();
+      var s = sets.filter(function (x?: any) { return x.id === editingId; })[0];
+      if (!s) { closeEdit(); return; }
+      var name = document.getElementById("editExercise").value.trim();
+      var w = document.getElementById("editWeight").value.trim();
+      var r = document.getElementById("editReps").value.trim();
+      var d = document.getElementById("editDate").value;
+      if (!name || !w || !r) return;
+      s.exercise = name;
+      s.weight = toKg(w);
+      s.reps = Number(r) || s.reps;
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(d))) s.date = d;
+      saveSets(sets);
+      closeEdit();
+      render();
+    });
+    bind("editSheet", "click", function (e?: any) {
+      if (e.target.id === "editSheet") closeEdit();
+    });
+    bind("chartMode", "click", function (e?: any) {
+      var btn = e.target.closest("[data-mode]");
+      if (!btn) return;
+      chartMode = btn.getAttribute("data-mode");
+      document.querySelectorAll("#chartMode button").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+      renderCharts();
+      updateBodyMaps();
+    });
+
+    bind("sched", "click", function (e?: any) {
+      var own = e.target.closest("[data-xu]");
+      if (own) { setExerciseUnit(own.getAttribute("data-xn"), own.getAttribute("data-xu")); return; }
+      var lists = loadSched();
+      if (e.target.id === "addList") {
+        var name = document.getElementById("newList").value.trim();
+        if (!name) return;
+        lists.push({ name: name, exercises: [] });
+        saveSched(lists); render(); return;
+      }
+      var add = e.target.closest("[data-sa]");
+      if (add) {
+        var i = Number(add.getAttribute("data-sa"));
+        var input = document.querySelector("[data-se=\"" + i + "\"]");
+        var n = input ? input.value.trim() : "";
+        if (!n || !lists[i]) return;
+        lists[i].exercises.push(n);
+        saveSched(lists); render(); renderFromList(); return;
+      }
+      var del = e.target.closest("[data-sx]");
+      if (del) {
+        var p = del.getAttribute("data-sx").split(":");
+        lists[Number(p[0])].exercises.splice(Number(p[1]), 1);
+        saveSched(lists); render(); renderFromList(); return;
+      }
+      var dl = e.target.closest("[data-sl]");
+      if (dl) {
+        lists.splice(Number(dl.getAttribute("data-sl")), 1);
+        saveSched(lists); render(); renderFromList();
+      }
+    });
+    (function () {
+      var host = document.getElementById("sched");
+      if (!host) return;
+      var dragRow = null;
+      function rowsFor(list?: any) {
+        return host.querySelectorAll(".sched-row[data-list=\"" + list + "\"]");
+      }
+      function place(row?: any, y?: any) {
+        var list = row.getAttribute("data-list");
+        var rows = rowsFor(list);
+        var i;
+        for (i = 0; i < rows.length; i++) {
+          var other = rows[i];
+          if (other === row) continue;
+          var box = other.getBoundingClientRect();
+          if (y < box.top + box.height / 2) {
+            other.parentNode.insertBefore(row, other);
+            return;
+          }
+        }
+        var last = rows[rows.length - 1];
+        if (last && last !== row) last.parentNode.insertBefore(row, last.nextSibling);
+      }
+      host.addEventListener("pointerdown", function (e?: any) {
+        var handle = e.target.closest(".drag-handle");
+        if (!handle) return;
+        var row = handle.closest(".sched-row");
+        if (!row) return;
+        e.preventDefault();
+        e.stopPropagation();
+        dragRow = row;
+        row.classList.add("dragging");
+        if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
+      });
+      host.addEventListener("pointermove", function (e?: any) {
+        if (!dragRow) return;
+        e.preventDefault();
+        place(dragRow, e.clientY);
+      }, { passive: false });
+      function finish() {
+        if (!dragRow) return;
+        var listIndex = Number(dragRow.getAttribute("data-list"));
+        var names = [];
+        rowsFor(listIndex).forEach(function (row?: any) {
+          var label = row.querySelector(".sched-name");
+          if (label) names.push(label.textContent);
+        });
+        dragRow.classList.remove("dragging");
+        dragRow = null;
+        var lists = loadSched();
+        if (!lists[listIndex]) return;
+        var before = (lists[listIndex].exercises || []).join("\n");
+        if (before === names.join("\n")) return;
+        lists[listIndex].exercises = names;
+        saveSched(lists);
+        render();
+        renderFromList();
+      }
+      host.addEventListener("pointerup", finish);
+      host.addEventListener("pointercancel", finish);
+      host.addEventListener("input", function (e?: any) {
+        if (e.target.matches("[data-se]")) showListSuggest(e.target);
+      });
+      host.addEventListener("focusin", function (e?: any) {
+        if (e.target.matches("[data-se]")) showListSuggest(e.target);
+      });
+    })();
+
+    bind("fromList", "change", function (e?: any) {
+      if (e.target.id !== "listPick") return;
+      window.__li = Number(e.target.value) || 0;
+      renderFromList();
+    });
+    bind("fromList", "click", function (e?: any) {
+      var own = e.target.closest("[data-xu]");
+      if (own) { setExerciseUnit(own.getAttribute("data-xn"), own.getAttribute("data-xu")); return; }
+      var head = e.target.closest(".from-acc");
+      if (head) {
+        var group = head.closest(".ex-group");
+        var wasOpen = group && group.classList.contains("open");
+        document.querySelectorAll("#fromList .ex-group").forEach(function (g?: any) { g.classList.remove("open"); });
+        if (group && !wasOpen) group.classList.add("open");
+        return;
+      }
+      var btn = e.target.closest("[data-ll]");
+      if (!btn) return;
+      var i = btn.getAttribute("data-ll");
+      var name = btn.getAttribute("data-ln");
+      var w = document.querySelector("[data-lw=\"" + i + "\"]");
+      var r = document.querySelector("[data-lr=\"" + i + "\"]");
+      if (!name || !w.value || !r.value) return;
+      var sets = loadSets();
+      sets.push({
+        id: "s" + Date.now(),
+        exercise: name,
+        weight: toKgAs(w.value, unitFor(name)),
+        reps: Number(r.value),
+        date: document.getElementById("sessionDate").value || today(),
+        createdAt: Date.now()
+      });
+      saveSets(sets);
+      r.value = "";
+      render();
+      notify(t("added"));
+    });
+
+    function setUnit(next?: any) {
+      unit = next;
+      localStorage.setItem("workout-tracker-web-app.unit", unit);
+      document.querySelectorAll("[data-unit]").forEach(function (b?: any) {
+        b.classList.toggle("active", b.getAttribute("data-unit") === unit);
+      });
+      render();
+    }
+    bind("unitSeg", "click", function (e?: any) {
+      var b = e.target.closest("[data-unit]"); if (b) setUnit(b.getAttribute("data-unit"));
+    });
+    bind("setUnit", "click", function (e?: any) {
+      var b = e.target.closest("[data-unit]"); if (b) setUnit(b.getAttribute("data-unit"));
+    });
+
+    function openNested(pageId?: any) {
+      document.querySelectorAll(".tabs button").forEach(function (b?: any) {
+        b.classList.toggle("active", b.getAttribute("data-page") === "set");
+      });
+      document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === pageId); });
+      var scroller = document.querySelector(".pages");
+      if (scroller) scroller.scrollTop = 0;
+      applyLang();
+    }
+    function closeNested() {
+      document.querySelectorAll(".page").forEach(function (p?: any) { p.classList.toggle("active", p.id === "page-set"); });
+      var scroller = document.querySelector(".pages");
+      if (scroller) scroller.scrollTop = 0;
+      applyLang();
+    }
+    bind("openLists", "click", function () {
+      openNested("page-lists");
+      renderSched();
+    });
+    document.querySelectorAll(".back-settings").forEach(function (btn?: any) {
+      btn.addEventListener("click", closeNested);
+    });
+    bind("openRename", "click", function () {
+      openNested("page-rename");
+      renderRenameList();
+    });
+    function renderRecords() {
+      var el = document.getElementById("recordList");
+      var pick = document.getElementById("recDate");
+      if (!el) return;
+      var dates = trainedDates();
+      var date = (pick && pick.value) || (dates.length ? dates[dates.length - 1] : "");
+      if (dates.length && dates.indexOf(date) === -1) date = dates[dates.length - 1];
+      if (pick) {
+        var options = dates.slice().reverse();
+        pick.innerHTML = (options.length ? options : (date ? [date] : [])).map(function (d?: any) {
+          return "<option value=\"" + d + "\">" + d + "</option>";
+        }).join("");
+        if (date) pick.value = date;
+      }
+      var sets = loadSets().filter(function (s?: any) { return s.date === date; }).sort(function (a?: any, b?: any) {
+        return (a.createdAt || 0) - (b.createdAt || 0);
+      });
+      if (!sets.length) { el.innerHTML = "<div class=\"muted\">" + t("empty") + "</div>"; return; }
+      el.innerHTML = sets.map(function (s?: any) {
+        return "<div class=\"set\"><div><b>" + escapeHtml(s.exercise) + "</b><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div></div>" +
+          "<span style=\"display:flex;gap:6px\">" +
+          "<button type=\"button\" class=\"btn-ghost icon-btn\" data-edit=\"" + s.id + "\" aria-label=\"" + escapeHtml(t("edit")) + "\"><i class=\"bi bi-pencil\"></i></button>" +
+          "<button type=\"button\" class=\"btn-ghost btn-danger icon-btn\" data-del=\"" + s.id + "\" aria-label=\"" + escapeHtml(t("del")) + "\"><i class=\"bi bi-trash\"></i></button></span></div>";
+      }).join("");
+    }
+    function shiftRec(dir?: any) {
+      var dates = trainedDates();
+      var el = document.getElementById("recDate");
+      if (!el) return;
+      var cur = el.value || "";
+      var next = "";
+      if (dir < 0) {
+        for (var i = dates.length - 1; i >= 0; i--) if (dates[i] < cur) { next = dates[i]; break; }
+      } else {
+        for (var j = 0; j < dates.length; j++) if (dates[j] > cur) { next = dates[j]; break; }
+      }
+      if (!next) return;
+      el.value = next;
+      renderRecords();
+    }
+    bind("openRecords", "click", function () {
+      openNested("page-records");
+      renderRecords();
+    });
+    bind("recDate", "change", renderRecords);
+    bind("recPrev", "click", function () { shiftRec(-1); });
+    bind("recNext", "click", function () { shiftRec(1); });
+    bind("recordList", "click", function (e?: any) {
+      var edit = e.target.closest("[data-edit]");
+      if (edit) { editSet(edit.getAttribute("data-edit")); return; }
+      var btn = e.target.closest("[data-del]");
+      if (!btn) return;
+      saveSets(loadSets().filter(function (s?: any) { return s.id !== btn.getAttribute("data-del"); }));
+      render();
+    });
+    bind("langSeg", "click", function (e?: any) {
+      var b = e.target.closest("[data-lang]");
+      if (!b) return;
+      locale = b.getAttribute("data-lang") || "zh";
+      try { localStorage.setItem("workout-tracker-web-app.locale", locale); } catch (err) {}
+      applyLang();
+      render();
+      applyLang();
+    });
+
+    var toastTimer = 0;
+    function notify(msg?: any) {
+      var el = document.getElementById("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.hidden = false;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
+    }
+    function downloadBlob(blob?: any, name?: any) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = name;
+      a.click();
+    }
+    var fileKind: FileKind = (localStorage.getItem("workout-tracker-web-app.file") as FileKind) || "sqlite";
+    function applyFileKind() {
+      document.querySelectorAll("#fileKind button").forEach(function (b?: any) {
+        b.classList.toggle("active", b.getAttribute("data-kind") === fileKind);
+      });
+    }
+    bind("fileKind", "click", function (e?: any) {
+      var b = e.target.closest("[data-kind]");
+      if (!b) return;
+      fileKind = b.getAttribute("data-kind");
+      localStorage.setItem("workout-tracker-web-app.file", fileKind);
+      applyFileKind();
+    });
+    bind("renameBtn", "click", function () {
+      var from = (document.getElementById("renameFrom").value || "").trim();
+      var toEl = document.getElementById("renameTo");
+      var to = (toEl && toEl.value || "").trim();
+      if (!from || !to || from === to) return;
+      var key = from.toLowerCase();
+      var sets = loadSets();
+      var count = 0;
+      sets.forEach(function (s?: any) {
+        if (String(s.exercise || "").trim().toLowerCase() === key) { s.exercise = to; count++; }
+      });
+      if (!count) return;
+      saveSets(sets);
+      var lists = loadSched();
+      var changed = false;
+      lists.forEach(function (list?: any) {
+        if (!list || !list.exercises) return;
+        list.exercises = list.exercises.map(function (ex?: any) {
+          if (String(ex || "").trim().toLowerCase() === key) { changed = true; return to; }
+          return ex;
+        });
+      });
+      if (changed) saveSched(lists);
+      toEl.value = "";
+      render();
+      notify(t("renamed"));
+    });
+    bind("clearBtn", "click", function () {
+      if (!confirm(t("confirmClear"))) return;
+      saveSets([]);
+      render();
+    });
+
+    document.addEventListener("click", function (e?: any) {
+      var btn = e.target.closest("[data-bs-target]");
+      if (!btn) return;
+      var target = btn.getAttribute("data-bs-target");
+      var pane = document.querySelector(target);
+      if (!pane) return;
+      var group = btn.closest(".body-tabs");
+      if (group) group.querySelectorAll(".nav-link").forEach(function (b?: any) { b.classList.toggle("active", b === btn); });
+      var parent = pane.parentElement;
+      if (parent) parent.querySelectorAll(".tab-pane").forEach(function (p?: any) { p.classList.toggle("active", p === pane); p.classList.toggle("show", p === pane); });
+      setTimeout(updateBodyMaps, 30);
+    });
+    bind("loadBtn", "click", function () {
+      var input = document.getElementById("importFile");
+      if (input) input.click();
+    });
+    function exportData() {
+      flushSql();
+      if (fileKind === "json") {
+        downloadBlob(new Blob([JSON.stringify({ sets: loadSets(), lists: loadSched() }, null, 2)], { type: "application/json" }), "workout.json");
+        notify(t("saved"));
+        return;
+      }
+      if (!sqlDb) return;
+      try { writeListsSql(loadSched()); } catch (e) {}
+      downloadBlob(new Blob([sqlDb.export() as unknown as BlobPart], { type: "application/x-sqlite3" }), "workout.sqlite");
+      notify(t("saved"));
+    }
+    bind("saveBtn", "click", exportData);
+    bind("titleSave", "click", exportData);
+    bind("importFile", "change", function (e?: any) {
+      var input = e.target;
+      var file = input.files && input.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function () {
+        var buf = reader.result;
+        var bytes = new Uint8Array(buf as ArrayBuffer);
+        var head = "";
+        for (var i = 0; i < 15 && i < bytes.length; i++) head += String.fromCharCode(bytes[i]);
+        var name = (file.name || "").toLowerCase();
+        var sqlite = head === "SQLite format 3" || /\.(sqlite3?|db)$/.test(name);
+        var finish = function () { input.value = ""; };
+        var fail = function () { finish(); notify(t("loadFail")); };
+        if (sqlite || (fileKind === "sqlite" && !name.endsWith(".json"))) {
+          initSql().then(function () {
+            if (!SQL_LIB) return fail();
+            try {
+              sqlDb = new SQL_LIB.Database(bytes);
+              ensureSchema();
+              memoryStore.sets = rowsFromSql();
+              var lists = readListsSql();
+              if (lists) saveSched(lists);
+              persistSql();
+              render();
+              notify(t("loaded"));
+              finish();
+            } catch (err) { fail(); }
+          }).catch(fail);
+          return;
+        }
+        try {
+          var data = JSON.parse(new TextDecoder().decode(bytes));
+          var rows = Array.isArray(data) ? data : (data.sets || []);
+          if (data && !Array.isArray(data) && Array.isArray(data.lists)) saveSched(data.lists);
+          saveSets(rows);
+          render();
+          notify(t("loaded"));
+          finish();
+        } catch (err) { fail(); }
+      };
+      reader.onerror = function () { input.value = ""; notify(t("loadFail")); };
+      reader.readAsArrayBuffer(file);
+    });
+    function refreshApp() {
+      notify(t("updating"));
+      var done = function () { location.reload(); };
+      var update = navigator.serviceWorker ? navigator.serviceWorker.getRegistration().then(function (reg?: any) {
+        return reg ? reg.update() : null;
+      }) : Promise.resolve();
+      update.then(done).catch(done);
+    }
+    bind("updateBtn", "click", refreshApp);
+    fetch("muscles.json").then(function (r?: any) { return r.json(); }).then(function (data?: any) {
+      if (data && (data.exercises || data.keywords)) MUSCLE_DATA = data;
+    }).catch(function () {});
+    setInterval(function () {
+      document.querySelectorAll("[data-ago]").forEach(function (el?: any) {
+        el.textContent = timeAgo(el.getAttribute("data-ago"));
+      });
+    }, 15000);
+    applyGender();
+    applyTheme();
+    applyFileKind();
+    setUnit(unit);
+    applyLang();
+    document.addEventListener("visibilitychange", function () {
+      if (document.visibilityState === "hidden") flushSql();
+    });
+    window.addEventListener("pagehide", flushSql);
+    initSql().then(function () { render(); }).catch(function () { hideBoot(); render(); });
+  })();
+  
