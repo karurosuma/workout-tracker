@@ -103,51 +103,111 @@
         }).catch(function () {});
       }
 
-      function keywordHit(text?: string, word?: string) {
-        if (/[a-z0-9]/i.test(word) && !/[\u3400-\u9fff]/.test(word)) {
-          var safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-          return new RegExp("(^|[^a-z0-9])" + safe + "(?![a-z0-9])", "i").test(text);
-        }
-        return text.indexOf(word) !== -1;
+      function normName(value?: string): string {
+        return String(value || "").trim().toLowerCase()
+          .replace(/[\uFF01-\uFF5E]/g, function (ch?: string) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0); })
+          .replace(/\([^)]*\)|（[^）]*）/g, " ")
+          .replace(/[_./,+]+/g, " ")
+          .replace(/[-–—]+/g, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+      function stemName(value?: string): string {
+        return normName(value).replace(/(?:\s+(?:machine|器械|機器|機))$/g, "").trim();
+      }
+      function foldPlural(value?: string, vocab?: Record<string, number>): string {
+        return normName(value).split(" ").map(function (word?: string) {
+          if (word.length > 2 && word.charAt(word.length - 1) === "s" && vocab[word.slice(0, -1)]) return word.slice(0, -1);
+          return word;
+        }).join(" ");
+      }
+      function indexOfPhrase(text?: string, word?: string): number {
+        if (!text || !word) return -1;
+        if (/[\u3400-\u9fff]/.test(word)) return text.indexOf(word);
+        var safe = word.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        var found = new RegExp("(^|[^a-z0-9])" + safe + "(?![a-z0-9])", "i").exec(text);
+        return found ? found.index + found[1].length : -1;
+      }
+      function muscleIndex() {
+        if (muscleIndex.cache && muscleIndex.token === MUSCLE_DATA) return muscleIndex.cache;
+        var exact = {};
+        var vocab = {};
+        Object.keys(MUSCLE_DATA.exercises || {}).forEach(function (key?: string) {
+          var name = normName(key);
+          if (!name || exact[name]) return;
+          exact[name] = (MUSCLE_DATA.exercises[key] || []).slice();
+          name.split(" ").forEach(function (word?: string) { if (word) vocab[word] = 1; });
+        });
+        var phrases = [];
+        Object.keys(MUSCLE_DATA.keywords || {}).forEach(function (id?: string) {
+          (MUSCLE_DATA.keywords[id] || []).forEach(function (word?: string) {
+            var name = normName(word);
+            if (!name) return;
+            phrases.push({ id: id, word: name });
+            name.split(" ").forEach(function (part?: string) { if (part) vocab[part] = 1; });
+          });
+        });
+        var exactPhrases = Object.keys(exact).sort(function (a?: string, b?: string) { return b.length - a.length; });
+        muscleIndex.cache = { exact: exact, phrases: phrases, exactPhrases: exactPhrases, vocab: vocab };
+        muscleIndex.token = MUSCLE_DATA;
+        return muscleIndex.cache;
+      }
+      function lookupExact(text?: string) {
+        var idx = muscleIndex();
+        var folded = foldPlural(text, idx.vocab);
+        return idx.exact[text] || idx.exact[stemName(text)] || idx.exact[folded] || idx.exact[stemName(folded)] || null;
+      }
+      function matchSpans(text?: string) {
+        var idx = muscleIndex();
+        var spans = [];
+        idx.exactPhrases.forEach(function (phrase?: string) {
+          if (phrase.length < 2) return;
+          var at = indexOfPhrase(text, phrase);
+          if (at < 0) return;
+          spans.push({ start: at, end: at + phrase.length, len: phrase.length, parts: idx.exact[phrase] });
+        });
+        idx.phrases.forEach(function (phrase?: { id: string; word: string }) {
+          var at = indexOfPhrase(text, phrase.word);
+          if (at < 0) return;
+          spans.push({ start: at, end: at + phrase.word.length, len: phrase.word.length, parts: [phrase.id] });
+        });
+        spans.sort(function (a?: any, b?: any) { return b.len - a.len || a.start - b.start; });
+        var chosen = [];
+        spans.forEach(function (span?: any) {
+          if (chosen.some(function (kept?: any) { return span.start < kept.end && kept.start < span.end; })) return;
+          chosen.push(span);
+        });
+        var hits = [];
+        chosen.forEach(function (span?: any) {
+          span.parts.forEach(function (id?: string) { if (hits.indexOf(id) === -1) hits.push(id); });
+        });
+        return hits;
       }
       function classifyBodyParts(name?: string): string[] {
-        var text = String(name || "").trim();
-        var lower = text.toLowerCase().replace(/\s+/g, " ");
+        var text = normName(name);
         if (!classifyBodyParts.cache || classifyBodyParts.token !== MUSCLE_DATA) {
           classifyBodyParts.cache = {};
           classifyBodyParts.token = MUSCLE_DATA;
         }
-        if (classifyBodyParts.cache[lower]) return classifyBodyParts.cache[lower];
-        var exact = MUSCLE_DATA.exercises || {};
-        var exactHit = exact[text] || exact[lower];
-        if (!exactHit) {
-          Object.keys(exact).some(function (k?: any) {
-            if (String(k).trim().toLowerCase() === lower) { exactHit = exact[k]; return true; }
-            return false;
-          });
+        if (Object.prototype.hasOwnProperty.call(classifyBodyParts.cache, text)) return classifyBodyParts.cache[text];
+        var exact = lookupExact(text);
+        var hits = exact ? exact.slice() : matchSpans(text);
+        if (!hits.length) {
+          var folded = foldPlural(text, muscleIndex().vocab);
+          if (folded !== text) hits = matchSpans(folded);
         }
-        if (exactHit) {
-          classifyBodyParts.cache[lower] = exactHit.slice();
-          return classifyBodyParts.cache[lower];
-        }
-        var keys = MUSCLE_DATA.keywords || {};
-        var matched = [];
-        Object.keys(keys).forEach(function (id?: any) {
-          (keys[id] || []).forEach(function (word?: any) {
-            var w = String(word || "").trim().toLowerCase();
-            if (!w || !keywordHit(lower, w)) return;
-            matched.push({ id: id, word: w });
-          });
-        });
-        var kept = matched.filter(function (m?: any) {
-          return !matched.some(function (other?: any) {
-            return other.word.length > m.word.length && other.word.indexOf(m.word) !== -1;
-          });
-        });
-        var hits = [];
-        kept.forEach(function (m?: any) { if (hits.indexOf(m.id) === -1) hits.push(m.id); });
-        classifyBodyParts.cache[lower] = hits;
+        classifyBodyParts.cache[text] = hits;
         return hits;
+      }
+      function muscleWeights(count?: number): number[] {
+        if (count <= 1) return [1];
+        if (count === 2) return [0.7, 0.3];
+        if (count === 3) return [0.6, 0.25, 0.15];
+        if (count === 4) return [0.5, 0.24, 0.16, 0.1];
+        var rest = 0.5 / (count - 1);
+        var weights = [0.5];
+        for (var i = 1; i < count; i++) weights.push(rest);
+        return weights;
       }
 
       function bodyColor(amount?: number, max?: number): string {
@@ -175,8 +235,10 @@
             unmatched[String(set.exercise || "").trim()] = true;
             return;
           }
-          var share = volume / parts.length;
-          parts.forEach(function (id?: any) { totals[id] += share; });
+          var weights = muscleWeights(parts.length);
+          var weightSum = 0;
+          weights.forEach(function (weight?: number) { weightSum += weight; });
+          parts.forEach(function (id?: string, index?: number) { totals[id] += volume * (weights[index] / weightSum); });
           grand += volume;
         });
         var pct = {};
