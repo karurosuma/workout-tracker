@@ -1327,6 +1327,32 @@
     }
     function ensureSchema() {
       sqlDb.run("CREATE TABLE IF NOT EXISTS sets (id TEXT PRIMARY KEY, exercise TEXT NOT NULL, weight REAL NOT NULL, reps INTEGER NOT NULL, date TEXT NOT NULL, created_at INTEGER NOT NULL)");
+      sqlDb.run("CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+    }
+    function normalizeLists(raw) {
+      if (!Array.isArray(raw)) return [];
+      return raw.map(function (item) {
+        if (!item || typeof item !== "object") return null;
+        var exercises = Array.isArray(item.exercises) ? item.exercises.map(function (n) { return String(n || "").trim(); }).filter(Boolean) : [];
+        return { name: String(item.name || "List"), exercises: exercises };
+      }).filter(Boolean);
+    }
+    function writeListsSql(lists) {
+      if (!sqlDb) return;
+      ensureSchema();
+      sqlDb.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('lists', ?)", [JSON.stringify(normalizeLists(lists))]);
+    }
+    function readListsSql() {
+      if (!sqlDb) return null;
+      try {
+        var stmt = sqlDb.prepare("SELECT value FROM meta WHERE key = 'lists'");
+        var found = stmt.step();
+        var value = found ? stmt.getAsObject().value : null;
+        stmt.free();
+        if (value == null) return null;
+        var data = JSON.parse(value);
+        return Array.isArray(data) ? normalizeLists(data) : null;
+      } catch (e) { return null; }
     }
     function rowsFromSql() {
       if (!sqlDb) return [];
@@ -1358,6 +1384,7 @@
       persistTimer = 0;
       try {
         replaceSqlSets(memoryStore.sets);
+        writeListsSql(loadSched());
         idbPut(sqlDb.export());
       } catch (e) {}
     }
@@ -1444,7 +1471,11 @@
         return Array.isArray(raw) ? raw : [];
       } catch (e) { return []; }
     }
-    function saveSched(lists) { localStorage.setItem(SCHED, JSON.stringify(lists)); }
+    function saveSched(lists) {
+      var clean = normalizeLists(lists);
+      localStorage.setItem(SCHED, JSON.stringify(clean));
+      try { writeListsSql(clean); persistSql(); } catch (e) {}
+    }
     function today() {
       var d = new Date();
       var m = String(d.getMonth() + 1).padStart(2, "0");
@@ -2645,11 +2676,12 @@
     function exportData() {
       flushSql();
       if (fileKind === "json") {
-        downloadBlob(new Blob([JSON.stringify(loadSets(), null, 2)], { type: "application/json" }), "workout.json");
+        downloadBlob(new Blob([JSON.stringify({ sets: loadSets(), lists: loadSched() }, null, 2)], { type: "application/json" }), "workout.json");
         notify(t("saved"));
         return;
       }
       if (!sqlDb) return;
+      try { writeListsSql(loadSched()); } catch (e) {}
       downloadBlob(new Blob([sqlDb.export()], { type: "application/x-sqlite3" }), "workout.sqlite");
       notify(t("saved"));
     }
@@ -2676,6 +2708,8 @@
               sqlDb = new SQL_LIB.Database(bytes);
               ensureSchema();
               memoryStore.sets = rowsFromSql();
+              var lists = readListsSql();
+              if (lists) saveSched(lists);
               persistSql();
               render();
               notify(t("loaded"));
@@ -2687,6 +2721,7 @@
         try {
           var data = JSON.parse(new TextDecoder().decode(bytes));
           var rows = Array.isArray(data) ? data : (data.sets || []);
+          if (data && !Array.isArray(data) && Array.isArray(data.lists)) saveSched(data.lists);
           saveSets(rows);
           render();
           notify(t("loaded"));
