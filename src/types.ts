@@ -57,6 +57,16 @@ export interface LogOptions {
   accordion?: boolean;
 }
 
+export interface BodyPart {
+  id: string;
+  label: string;
+}
+
+export interface KeywordHit {
+  id: string;
+  word: string;
+}
+
 export interface MuscleData {
   exercises: Record<string, string[]>;
   keywords: Record<string, string[]>;

@@ -110,7 +110,7 @@
         }
         return text.indexOf(word) !== -1;
       }
-      function classifyBodyParts(name?: any) {
+      function classifyBodyParts(name?: string): string[] {
         var text = String(name || "").trim();
         var lower = text.toLowerCase().replace(/\s+/g, " ");
         if (!classifyBodyParts.cache || classifyBodyParts.token !== MUSCLE_DATA) {
@@ -150,7 +150,7 @@
         return hits;
       }
 
-      function bodyColor(amount?: any, max?: any) {
+      function bodyColor(amount?: number, max?: number): string {
         if (!amount || !max) return "#8e8e93";
         var t = Math.max(0.12, Math.min(1, amount / max));
         var light = [255, 186, 176];
@@ -161,12 +161,12 @@
         return "rgb(" + r + "," + g + "," + b + ")";
       }
 
-      function renderBodyMap(sets?: WorkoutSet[], root?: any) {
-        var scope = root || document;
+      function renderBodyMap(sets?: WorkoutSet[], root?: MapHost | null) {
+        var scope: MapHost = root || (document as MapHost);
         var totals = {};
         var unmatched = {};
         var grand = 0;
-        BODY_PARTS.forEach(function (part?: any) { totals[part.id] = 0; });
+        BODY_PARTS.forEach(function (part?: BodyPart) { totals[part.id] = 0; });
         sets.forEach(function (set?: WorkoutSet) {
           var volume = (Number(set.weight) || 0) * (Number(set.reps) || 0);
           if (volume <= 0) volume = Number(set.reps) || 1;
@@ -181,14 +181,14 @@
         });
         var pct = {};
         var maxVol = 0;
-        BODY_PARTS.forEach(function (part?: any) { if (totals[part.id] > maxVol) maxVol = totals[part.id]; });
-        BODY_PARTS.forEach(function (part?: any) { pct[part.id] = grand > 0 ? Math.round((totals[part.id] / grand) * 100) : 0; });
+        BODY_PARTS.forEach(function (part?: BodyPart) { if (totals[part.id] > maxVol) maxVol = totals[part.id]; });
+        BODY_PARTS.forEach(function (part?: BodyPart) { pct[part.id] = grand > 0 ? Math.round((totals[part.id] / grand) * 100) : 0; });
         var names = Object.keys(unmatched).filter(Boolean);
         var stampParts = [];
-        BODY_PARTS.forEach(function (part?: any) { stampParts.push(part.id + ":" + Math.round(totals[part.id] || 0)); });
+        BODY_PARTS.forEach(function (part?: BodyPart) { stampParts.push(part.id + ":" + Math.round(totals[part.id] || 0)); });
         var stamp = gender + "|" + stampParts.join(",") + "|" + names.join(",");
         if (scope.getAttribute && scope.getAttribute("data-stamp") === stamp && scope.querySelector(".body-lines path")) return;
-        BODY_PARTS.forEach(function (part?: any) {
+        BODY_PARTS.forEach(function (part?: BodyPart) {
           scope.querySelectorAll('.body-region[data-part="' + part.id + '"]').forEach(function (node?: Element) {
             var color = bodyColor(totals[part.id], maxVol);
             node.setAttribute("fill", color);
@@ -217,8 +217,8 @@
         if (scope.setAttribute && scope.querySelector(".body-lines path")) scope.setAttribute("data-stamp", stamp);
       }
 
-      function layoutBodyLines(root?: any) {
-        var scope = root || document;
+      function layoutBodyLines(root?: MapHost | null) {
+        var scope: MapHost = root || (document as MapHost);
         var pending = false;
         scope.querySelectorAll(".body-stage").forEach(function (stage?: Element) {
           var svg = stage.querySelector(".body-lines");
@@ -291,7 +291,7 @@
         if (pending) setTimeout(function () { layoutBodyLines(root); }, 150);
       }
 
-      function todayPieSeries(sets?: WorkoutSet[], index?: any) {
+      function todayPieSeries(sets?: WorkoutSet[], index?: unknown) {
         var day = viewDate();
         var byName = {};
         sets.forEach(function (set?: WorkoutSet) {
@@ -330,7 +330,7 @@
         return head;
       }
 
-      function pieOptions(rows?: any) {
+      function pieOptions(rows?: { name: string; volume: number; sets: number }[]) {
         var series = rows.map(function (row?: { name: string; volume: number; sets: number }) {
           var volume = Number(row.volume) || 0;
           if (volume > 0) return Number(round1(fromKg(volume))) || volume;
@@ -386,7 +386,7 @@
         }).map(function (key?: any) { return byName[key]; });
       }
 
-      function renderRangePie(sets?: any) {
+      function renderRangePie(sets?: WorkoutSet[]) {
         var mount = document.getElementById("rangePieMount");
         if (!mount) return;
         var rows = pieRows(rangePieSeries(sets));
@@ -404,7 +404,7 @@
         chartInstances.push(chart);
       }
 
-      function renderTodayPie(sets?: any) {
+      function renderTodayPie(sets?: WorkoutSet[]) {
         var mount = document.getElementById("todayPieMount");
         if (!mount) return;
         destroyCharts();
@@ -431,14 +431,14 @@
       }
 
 
-      function t(key?: any, vars?: any) {
-        var pack = (typeof I18N !== "undefined" && (I18N[locale] || I18N.zh)) || {};
+      function t(key?: string, vars?: Record<string, string | number>): string {
+        var pack = ((typeof I18N !== "undefined" && (I18N[locale] || I18N.zh)) || {}) as Record<string, string>;
         var s = pack[key] != null ? pack[key] : key;
-        if (vars) Object.keys(vars).forEach(function (k?: any) { s = String(s).replace("{" + k + "}", vars[k]); });
+        if (vars) Object.keys(vars).forEach(function (k?: string) { s = String(s).replace("{" + k + "}", String(vars[k])); });
         return s;
       }
-      function escapeHtml(s?: any) {
-        return String(s || "").replace(/[&<>\"]/g, function (c?: any) {
+      function escapeHtml(s?: unknown): string {
+        return String(s || "").replace(/[&<>\"]/g, function (c?: string) {
           if (c === "&") return "\u0026amp;";
           if (c === "<") return "\u003c";
           if (c === ">") return "\u003e";
@@ -480,7 +480,7 @@
         });
       });
     }
-    function idbPut(bytes?: any) {
+    function idbPut(bytes?: Uint8Array | null) {
       return idbOpen().then(function (db?: any) {
         return new Promise(function (resolve?: (value?: unknown) => void, reject?: (reason?: unknown) => void) {
           var tx = db.transaction(IDB_STORE, "readwrite");
@@ -502,7 +502,7 @@
         return { name: String(item.name || "List"), exercises: exercises };
       }).filter(Boolean);
     }
-    function writeListsSql(lists?: any) {
+    function writeListsSql(lists?: ExerciseList[]) {
       if (!sqlDb) return;
       ensureSchema();
       sqlDb.run("INSERT OR REPLACE INTO meta (key, value) VALUES ('lists', ?)", [JSON.stringify(normalizeLists(lists))]);
@@ -629,7 +629,7 @@
       if (sqlDb) persistSql();
       else { try { localStorage.setItem("workout-tracker-web-app.sets.v1", JSON.stringify(sets)); } catch (e) {} }
     }
-    function loadScript(src?: any) {
+    function loadScript(src?: string) {
       if (!loadScript.cache) loadScript.cache = {};
       if (loadScript.cache[src]) return loadScript.cache[src];
       loadScript.cache[src] = new Promise(function (resolve?: (value?: unknown) => void, reject?: (reason?: unknown) => void) {
@@ -701,7 +701,7 @@
         return Array.isArray(raw) ? raw : [];
       } catch (e) { return []; }
     }
-    function saveSched(lists?: any) {
+    function saveSched(lists?: ExerciseList[]) {
       var clean = normalizeLists(lists);
       localStorage.setItem(SCHED, JSON.stringify(clean));
       try { writeListsSql(clean); persistSql(); } catch (e) {}
@@ -731,11 +731,11 @@
       }
       return found < 0 ? null : rows[found];
     }
-    function deltaLine(sets?: any, vol?: any, prev?: any) {
+    function deltaLine(sets?: number, vol?: number, prev?: DayStat | null): string {
       if (!prev || !prev.sets) return "";
       var setDiff = sets - prev.sets;
       var volPct = prev.vol ? Math.round(((vol - prev.vol) / prev.vol) * 100) : 0;
-      function bit(n?: any, suffix?: any) {
+      function bit(n?: number, suffix?: string): string {
         var cls = n > 0 ? "up" : n < 0 ? "down" : "";
         return "<span class=\"" + cls + "\">" + (n > 0 ? "+" : "") + n + (suffix || "") + "</span>";
       }
@@ -779,7 +779,7 @@
       var w = lastWeightFor(document.getElementById("exercise").value, document.getElementById("sessionDate").value);
       hint.textContent = w == null ? "" : t("lastTime") + " " + fmt(w);
     }
-    function timeAgo(ts?: any) {
+    function timeAgo(ts?: string | number | null): string {
       var d = Date.now() - (Number(ts) || 0);
       var m = Math.floor(d / 60000);
       if (m < 1) return t("justNow");
@@ -832,7 +832,7 @@
       var d = String(cut.getDate()).padStart(2, "0");
       return day >= cut.getFullYear() + "-" + m + "-" + d;
     }
-    function localDay(d?: any) {
+    function localDay(d?: Date): string {
       var m = String(d.getMonth() + 1).padStart(2, "0");
       var day = String(d.getDate()).padStart(2, "0");
       return d.getFullYear() + "-" + m + "-" + day;
@@ -872,7 +872,7 @@
       if (current && names.indexOf(current) !== -1) sel.value = current;
     }
 
-    function newMark(map?: any, exercise?: any, date?: any) {
+    function newMark(map?: Record<string, string>, exercise?: string, date?: string): string {
       var name = String(exercise || "").trim().toLowerCase();
       if (!name || !date) return "";
       return map[name] && map[name] < date ? "" : "<span class=\"badge-new\">" + escapeHtml(t("newBadge")) + "</span>";
@@ -892,7 +892,7 @@
       var page = document.querySelector(".page.active");
       return page ? page.id : "page-log";
     }
-    function paint(el?: Element, stamp?: any, html?: any) {
+    function paint(el?: Element | null, stamp?: string, html?: string) {
       if (!el || el.getAttribute("data-stamp") === stamp) return;
       el.innerHTML = html;
       el.setAttribute("data-stamp", stamp);
@@ -1006,7 +1006,7 @@
         ? groupedLog(sets, date, indexSets().first, { compare: true })
         : "<div class=\"muted\">" + t("noDay") + "</div>");
     }
-    function shiftPerf(dir?: any) {
+    function shiftPerf(dir?: number) {
       var dates = trainedDates();
       var el = document.getElementById("perfDate");
       var cur = el.value || today();
@@ -1027,7 +1027,7 @@
       var sheet = document.getElementById("editSheet");
       if (sheet) sheet.classList.add("hidden");
     }
-    function editSet(id?: any) {
+    function editSet(id?: string) {
       var s = loadSets().filter(function (x?: any) { return x.id === id; })[0];
       if (!s) return;
       editingId = id;
@@ -1038,8 +1038,8 @@
       document.getElementById("editSheet").classList.remove("hidden");
     }
 
-    function htmlEscape(s?: any) {
-      return String(s || "").replace(/[&<>\"]/g, function (c?: any) {
+    function htmlEscape(s?: unknown): string {
+      return String(s || "").replace(/[&<>\"]/g, function (c?: string) {
         if (c === "&") return "\u0026amp;";
         if (c === "<") return "\u003c";
         if (c === ">") return "\u003e";
@@ -1053,7 +1053,7 @@
       var saved = exUnits[key];
       return saved === "lbs" || saved === "kg" ? saved : unit;
     }
-    function setExerciseUnit(name?: string, next?: Unit) {
+    function setExerciseUnit(name?: string, next?: string) {
       if (next !== "kg" && next !== "lbs") return;
       var key = String(name || "").trim().toLowerCase();
       exUnits[key] = next;
@@ -1067,25 +1067,25 @@
         el.textContent = lastWeightText(name);
       });
     }
-    function fmtAs(kg?: any, u?: any) {
+    function fmtAs(kg?: number, u?: Unit): string {
       var n = u === "lbs" ? Number(kg) * 2.20462 : Number(kg);
       return (Math.round(n * 10) / 10) + " " + u;
     }
-    function toKgAs(v?: any, u?: any) {
+    function toKgAs(v?: string | number, u?: Unit): number {
       return u === "lbs" ? Number(v) / 2.20462 : Number(v);
     }
-    function exerciseUnitSwitch(name?: any) {
+    function exerciseUnitSwitch(name?: string): string {
       var u = unitFor(name);
       var enc = htmlEscape(name);
       return "<div class=\"seg ex-unit\"><button type=\"button\" data-xu=\"kg\" data-xn=\"" + enc + "\"" + (u === "kg" ? " class=\"active\"" : "") + ">kg</button><button type=\"button\" data-xu=\"lbs\" data-xn=\"" + enc + "\"" + (u === "lbs" ? " class=\"active\"" : "") + ">lbs</button></div>";
     }
-    function lastWeightText(name?: any) {
+    function lastWeightText(name?: string): string {
       var dateEl = document.getElementById("sessionDate");
       var day = (dateEl && dateEl.value) || today();
       var w = lastWeightFor(name, day);
       return w == null ? "" : t("lastTime") + " " + fmtAs(w, unitFor(name));
     }
-    function showListSuggest(input?: any) {
+    function showListSuggest(input?: Element) {
       var box = input.parentNode && input.parentNode.querySelector(".list-suggest");
       if (!box) return;
       document.querySelectorAll(".list-suggest").forEach(function (el?: Element) {
@@ -1180,7 +1180,7 @@
 
     var chartList = [];
     function clearCharts() {
-      chartList.forEach(function (c?: any) { try { c.destroy(); } catch (err) {} });
+      chartList.forEach(function (c?: ChartHandle) { try { c.destroy(); } catch (err) {} });
       chartList = [];
     }
     var openMuscles = {};
@@ -1188,7 +1188,7 @@
       var el = document.getElementById("muscleSets");
       if (!el) return;
       var counts = {};
-      BODY_PARTS.forEach(function (part?: any) { counts[part.id] = 0; });
+      BODY_PARTS.forEach(function (part?: BodyPart) { counts[part.id] = 0; });
       sets.forEach(function (set?: any) {
         var parts = classifyBodyParts(set.exercise) || [];
         var seen = {};
@@ -1198,9 +1198,9 @@
           counts[id] += 1;
         });
       });
-      var rows = BODY_PARTS.filter(function (part?: any) { return counts[part.id] > 0; });
+      var rows = BODY_PARTS.filter(function (part?: BodyPart) { return counts[part.id] > 0; });
       if (!rows.length) { el.innerHTML = "<div class=\"muted\">" + t("noData") + "</div>"; syncMuscleToggle(); return; }
-      function exercisesFor(partId?: any) {
+      function exercisesFor(partId?: string) {
         var names = {};
         var tally = {};
         sets.forEach(function (set?: any) {
@@ -1238,7 +1238,7 @@
       btn.setAttribute("data-i18n", key);
       btn.textContent = t(key);
     }
-    function seriesFor(pts?: any, mode?: any) {
+    function seriesFor(pts?: WorkoutSet[], mode?: ChartMode): ChartPoint {
       var bucket = {};
       pts.forEach(function (s?: WorkoutSet) {
         var day = s.date;
@@ -1257,7 +1257,7 @@
       });
       return { keys: keys, values: values };
     }
-    function areaSvg(pack?: ChartPoint, gid?: any) {
+    function areaSvg(pack?: ChartPoint, gid?: string | number): string {
       var keys = pack.keys || [];
       var values = pack.values || [];
       var n = values.length;
@@ -1267,8 +1267,8 @@
       var max = 0;
       for (var i = 0; i < n; i++) if (values[i] > max) max = values[i];
       if (max <= 0) max = 1;
-      function X(i?: any) { return n === 1 ? L + iw / 2 : L + (i / (n - 1)) * iw; }
-      function Y(v?: any) { return T + ih - (v / max) * ih; }
+      function X(i?: number): number { return n === 1 ? L + iw / 2 : L + (i / (n - 1)) * iw; }
+      function Y(v?: number): number { return T + ih - (v / max) * ih; }
       var line = "";
       var dots = "";
       for (var p = 0; p < n; p++) {
@@ -1398,15 +1398,17 @@
       }
     }
 
-    function bind(id?: any, event?: any, fn?: any) {
-      var el = document.getElementById(id);
-      if (el) el.addEventListener(event, fn);
+    function listen(target?: EventTarget, type?: string, handler?: (event: UiEvent) => void, options?: boolean | AddEventListenerOptions) {
+      if (target && type && handler) target.addEventListener(type, handler as unknown as EventListener, options);
     }
-    function safe(fn?: any) { try { fn(); } catch (err) { console.error(err); } }
+    function bind(id?: string, type?: string, handler?: (event: UiEvent) => void) {
+      listen(document.getElementById(id), type, handler);
+    }
+    function safe(fn?: () => void) { try { fn(); } catch (err) { console.error(err); } }
 
     safe(function () { document.getElementById("sessionDate").value = today(); });
     safe(function () {
-      document.addEventListener("focusin", function (e?: any) {
+      listen(document, "focusin", function (e: UiEvent) {
         var el = e.target;
         if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT")) return;
         setTimeout(function () { try { el.scrollIntoView({ block: "center" }); } catch (err) {} }, 280);
@@ -1435,7 +1437,7 @@
       });
     });
 
-    bind("logMode", "click", function (e?: any) {
+    bind("logMode", "click", function (e: UiEvent) {
       var btn = e.target.closest("[data-mode]");
       if (!btn) return;
       logMode = btn.getAttribute("data-mode");
@@ -1473,14 +1475,14 @@
       hideSuggest();
       el.focus();
     });
-    document.addEventListener("pointerdown", function (e?: any) {
+    listen(document, "pointerdown", function (e: UiEvent) {
       var box = document.getElementById("exerciseSuggest");
       var input = document.getElementById("exercise");
       if (!box || box.classList.contains("hidden")) return;
       if (box.contains(e.target) || e.target === input) return;
       hideSuggest();
     });
-    document.addEventListener("pointerdown", function (e?: any) {
+    listen(document, "pointerdown", function (e: UiEvent) {
       if (e.target.closest(".list-suggest") || e.target.closest("[data-se]")) return;
       document.querySelectorAll(".list-suggest").forEach(function (el?: Element) {
         el.classList.add("hidden");
@@ -1490,20 +1492,20 @@
     (function () {
       var drag = null;
       var pages = document.querySelector(".pages");
-      function lockPage(on?: any) {
+      function lockPage(on?: boolean) {
         if (pages) pages.style.overflowY = on ? "hidden" : "";
       }
-      document.addEventListener("pointerdown", function (e?: any) {
+      listen(document, "pointerdown", function (e: UiEvent) {
         var box = e.target.closest(".suggest");
         if (!box || box.classList.contains("hidden")) return;
         drag = { y: e.clientY, id: e.pointerId, pick: e.target.closest("[data-pick], [data-list-pick]") };
         lockPage(true);
       }, true);
-      document.addEventListener("pointermove", function (e?: any) {
+      listen(document, "pointermove", function (e: UiEvent) {
         if (!drag || e.pointerId !== drag.id) return;
         if (Math.abs(e.clientY - drag.y) > 8) drag.pick = null;
       }, true);
-      function finish(e?: any) {
+      function finish(e: UiEvent) {
         if (!drag || (e && e.pointerId !== drag.id)) return;
         var pick = drag.pick;
         drag = null;
@@ -1524,8 +1526,8 @@
         var menu = wrap && wrap.querySelector(".list-suggest");
         if (menu) { menu.classList.add("hidden"); menu.innerHTML = ""; }
       }
-      document.addEventListener("pointerup", finish, true);
-      document.addEventListener("pointercancel", finish, true);
+      listen(document, "pointerup", finish, true);
+      listen(document, "pointercancel", finish, true);
     })();
     bind("exercise", "input", function () { updateLastHint(); showSuggest(); });
     bind("exercise", "focus", showSuggest);
@@ -1548,8 +1550,8 @@
         safe(updateBodyMaps);
       });
     }
-    function applyChartRange(next?: any) {
-      chartRange = next || "7";
+    function applyChartRange(next?: string) {
+      chartRange = (next || "7") as ChartRange;
       document.querySelectorAll("#chartRange button").forEach(function (x?: Element) {
         x.classList.toggle("active", x.getAttribute("data-range") === chartRange);
       });
@@ -1557,7 +1559,7 @@
       safe(renderCharts);
       queueBodyMaps();
     }
-    bind("chartRange", "click", function (e?: any) {
+    bind("chartRange", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-range]");
       if (!b) return;
       if (b.getAttribute("data-range") === "custom") {
@@ -1586,7 +1588,7 @@
     bind("chartTo", "change", onChartDates);
     bind("chartFrom", "input", onChartDates);
     bind("chartTo", "input", onChartDates);
-    bind("genderSeg", "click", function (e?: any) {
+    bind("genderSeg", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-gender]"); if (!b) return;
       gender = (b.getAttribute("data-gender") || "male") as Gender;
       localStorage.setItem("workout-tracker-web-app.gender", gender);
@@ -1594,14 +1596,14 @@
     applyTheme();
       updateBodyMaps();
     });
-    bind("themeSeg", "click", function (e?: any) {
+    bind("themeSeg", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-theme]"); if (!b) return;
       theme = (b.getAttribute("data-theme") || "yellow") as ThemeName;
       localStorage.setItem("workout-tracker-web-app.theme", theme);
       applyTheme();
       if (document.getElementById("page-charts").classList.contains("active")) renderCharts();
     });
-    bind("logList", "click", function (e?: any) {
+    bind("logList", "click", function (e: UiEvent) {
       var edit = e.target.closest("[data-edit]");
       if (edit) { editSet(edit.getAttribute("data-edit")); return; }
       var del = e.target.closest("[data-del]");
@@ -1616,7 +1618,7 @@
       if (group) group.classList.toggle("open");
     });
 
-    bind("chips", "click", function (e?: any) {
+    bind("chips", "click", function (e: UiEvent) {
       var btn = e.target.closest("[data-chip]");
       if (!btn) return;
       document.getElementById("exercise").value = btn.getAttribute("data-chip");
@@ -1626,7 +1628,7 @@
     bind("perfDate", "change", function () { renderPerf(); updateBodyMaps(); });
     bind("perfPrev", "click", function () { shiftPerf(-1); });
     bind("perfNext", "click", function () { shiftPerf(1); });
-    bind("perfDays", "click", function (e?: any) {
+    bind("perfDays", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-day]");
       if (!b) return;
       document.getElementById("perfDate").value = b.getAttribute("data-day");
@@ -1634,8 +1636,8 @@
       updateBodyMaps();
     });
     var perfDaysEl = document.getElementById("perfDays");
-    if (perfDaysEl) perfDaysEl.addEventListener("touchmove", function (e?: any) { e.stopPropagation(); }, { passive: true });
-    bind("perfList", "click", function (e?: any) {
+    if (perfDaysEl) listen(perfDaysEl, "touchmove", function (e: UiEvent) { e.stopPropagation(); }, { passive: true });
+    bind("perfList", "click", function (e: UiEvent) {
       if (e.target.closest(".cmp-val")) return;
       var head = e.target.closest(".ex-toggle");
       if (!head) return;
@@ -1643,7 +1645,7 @@
       if (group) group.classList.toggle("open");
     });
     var perfListEl = document.getElementById("perfList");
-    if (perfListEl) perfListEl.addEventListener("click", function (e?: any) {
+    if (perfListEl) listen(perfListEl, "click", function (e: UiEvent) {
       var btn = e.target.closest(".cmp-val");
       if (!btn || !btn.getAttribute("data-alt")) return;
       e.preventDefault();
@@ -1656,7 +1658,7 @@
         text.textContent = showing ? item.getAttribute("data-val") : item.getAttribute("data-alt");
       });
     }, true);
-    bind("muscleSets", "click", function (e?: any) {
+    bind("muscleSets", "click", function (e: UiEvent) {
       var row = e.target.closest("[data-part]");
       if (!row) return;
       var id = row.getAttribute("data-part");
@@ -1691,10 +1693,10 @@
       closeEdit();
       render();
     });
-    bind("editSheet", "click", function (e?: any) {
+    bind("editSheet", "click", function (e: UiEvent) {
       if (e.target.id === "editSheet") closeEdit();
     });
-    bind("chartMode", "click", function (e?: any) {
+    bind("chartMode", "click", function (e: UiEvent) {
       var btn = e.target.closest("[data-mode]");
       if (!btn) return;
       chartMode = (btn.getAttribute("data-mode") || "weight") as ChartMode;
@@ -1702,7 +1704,7 @@
       renderCharts();
     });
 
-    bind("sched", "click", function (e?: any) {
+    bind("sched", "click", function (e: UiEvent) {
       var own = e.target.closest("[data-xu]");
       if (own) { setExerciseUnit(own.getAttribute("data-xn"), own.getAttribute("data-xu")); return; }
       var lists = loadSched();
@@ -1737,10 +1739,10 @@
       var host = document.getElementById("sched");
       if (!host) return;
       var dragRow = null;
-      function rowsFor(list?: any) {
+      function rowsFor(list?: string | number) {
         return host.querySelectorAll(".sched-row[data-list=\"" + list + "\"]");
       }
-      function place(row?: Element, y?: any) {
+      function place(row?: Element, y?: number) {
         var list = row.getAttribute("data-list");
         var rows = rowsFor(list);
         var i;
@@ -1756,7 +1758,7 @@
         var last = rows[rows.length - 1];
         if (last && last !== row) last.parentNode.insertBefore(row, last.nextSibling);
       }
-      host.addEventListener("pointerdown", function (e?: any) {
+      listen(host, "pointerdown", function (e: UiEvent) {
         var handle = e.target.closest(".drag-handle");
         if (!handle) return;
         var row = handle.closest(".sched-row");
@@ -1767,7 +1769,7 @@
         row.classList.add("dragging");
         if (handle.setPointerCapture) handle.setPointerCapture(e.pointerId);
       });
-      host.addEventListener("pointermove", function (e?: any) {
+      listen(host, "pointermove", function (e: UiEvent) {
         if (!dragRow) return;
         e.preventDefault();
         place(dragRow, e.clientY);
@@ -1791,22 +1793,22 @@
         render();
         renderFromList();
       }
-      host.addEventListener("pointerup", finish);
-      host.addEventListener("pointercancel", finish);
-      host.addEventListener("input", function (e?: any) {
+      listen(host, "pointerup", finish);
+      listen(host, "pointercancel", finish);
+      listen(host, "input", function (e: UiEvent) {
         if (e.target.matches("[data-se]")) showListSuggest(e.target);
       });
-      host.addEventListener("focusin", function (e?: any) {
+      listen(host, "focusin", function (e: UiEvent) {
         if (e.target.matches("[data-se]")) showListSuggest(e.target);
       });
     })();
 
-    bind("fromList", "change", function (e?: any) {
+    bind("fromList", "change", function (e: UiEvent) {
       if (e.target.id !== "listPick") return;
       window.__li = Number(e.target.value) || 0;
       renderFromList();
     });
-    bind("fromList", "click", function (e?: any) {
+    bind("fromList", "click", function (e: UiEvent) {
       var own = e.target.closest("[data-xu]");
       if (own) { setExerciseUnit(own.getAttribute("data-xn"), own.getAttribute("data-xu")); return; }
       var head = e.target.closest(".from-acc");
@@ -1839,7 +1841,8 @@
       notify(t("added"));
     });
 
-    function setUnit(next?: any) {
+    function setUnit(next?: string) {
+      if (next !== "kg" && next !== "lbs") return;
       unit = next;
       localStorage.setItem("workout-tracker-web-app.unit", unit);
       document.querySelectorAll("[data-unit]").forEach(function (b?: Element) {
@@ -1847,14 +1850,14 @@
       });
       render();
     }
-    bind("unitSeg", "click", function (e?: any) {
+    bind("unitSeg", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-unit]"); if (b) setUnit(b.getAttribute("data-unit"));
     });
-    bind("setUnit", "click", function (e?: any) {
+    bind("setUnit", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-unit]"); if (b) setUnit(b.getAttribute("data-unit"));
     });
 
-    function openNested(pageId?: any) {
+    function openNested(pageId?: string) {
       document.querySelectorAll(".tabs button").forEach(function (b?: Element) {
         b.classList.toggle("active", b.getAttribute("data-page") === "set");
       });
@@ -1905,7 +1908,7 @@
           "<button type=\"button\" class=\"btn-ghost btn-danger icon-btn\" data-del=\"" + s.id + "\" aria-label=\"" + escapeHtml(t("del")) + "\"><i class=\"bi bi-trash\"></i></button></span></div>";
       }).join("");
     }
-    function shiftRec(dir?: any) {
+    function shiftRec(dir?: number) {
       var dates = trainedDates();
       var el = document.getElementById("recDate");
       if (!el) return;
@@ -1927,7 +1930,7 @@
     bind("recDate", "change", renderRecords);
     bind("recPrev", "click", function () { shiftRec(-1); });
     bind("recNext", "click", function () { shiftRec(1); });
-    bind("recordList", "click", function (e?: any) {
+    bind("recordList", "click", function (e: UiEvent) {
       var edit = e.target.closest("[data-edit]");
       if (edit) { editSet(edit.getAttribute("data-edit")); return; }
       var btn = e.target.closest("[data-del]");
@@ -1935,7 +1938,7 @@
       saveSets(loadSets().filter(function (s?: any) { return s.id !== btn.getAttribute("data-del"); }));
       render();
     });
-    bind("langSeg", "click", function (e?: any) {
+    bind("langSeg", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-lang]");
       if (!b) return;
       locale = (b.getAttribute("data-lang") || "zh") as Locale;
@@ -1945,7 +1948,7 @@
     });
 
     var toastTimer = 0;
-    function notify(msg?: any) {
+    function notify(msg?: string) {
       var el = document.getElementById("toast");
       if (!el) return;
       el.textContent = msg;
@@ -1953,7 +1956,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(function () { el.hidden = true; }, 5000);
     }
-    function downloadBlob(blob?: any, name?: any) {
+    function downloadBlob(blob?: Blob, name?: string) {
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
       a.download = name;
@@ -1965,7 +1968,7 @@
         b.classList.toggle("active", b.getAttribute("data-kind") === fileKind);
       });
     }
-    bind("fileKind", "click", function (e?: any) {
+    bind("fileKind", "click", function (e: UiEvent) {
       var b = e.target.closest("[data-kind]");
       if (!b) return;
       fileKind = (b.getAttribute("data-kind") || "sqlite") as FileKind;
@@ -2005,7 +2008,7 @@
       render();
     });
 
-    document.addEventListener("click", function (e?: any) {
+    listen(document, "click", function (e: UiEvent) {
       var btn = e.target.closest("[data-bs-target]");
       if (!btn) return;
       var target = btn.getAttribute("data-bs-target");
@@ -2035,7 +2038,7 @@
     }
     bind("saveBtn", "click", exportData);
     bind("titleSave", "click", exportData);
-    bind("importFile", "change", function (e?: any) {
+    bind("importFile", "change", function (e: UiEvent) {
       var input = e.target;
       var file = input.files && input.files[0];
       if (!file) return;

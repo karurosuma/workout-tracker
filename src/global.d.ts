@@ -86,6 +86,23 @@ interface ChartHandle {
   updateOptions(options: unknown, redraw?: boolean, animate?: boolean): void;
 }
 
+interface BodyPart {
+  id: string;
+  label: string;
+}
+
+interface MapHost {
+  querySelector(selector: string): Element | null;
+  querySelectorAll(selector: string): NodeListOf<Element>;
+  getAttribute?(name: string): string | null;
+  setAttribute?(name: string, value: string): void;
+}
+
+interface KeywordHit {
+  id: string;
+  word: string;
+}
+
 interface BodyBox {
   left: number;
   right: number;

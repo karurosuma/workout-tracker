@@ -465,10 +465,10 @@
         todayDirty = false;
     }
     function t(key, vars) {
-        var pack = (typeof I18N !== "undefined" && (I18N[locale] || I18N.zh)) || {};
+        var pack = ((typeof I18N !== "undefined" && (I18N[locale] || I18N.zh)) || {});
         var s = pack[key] != null ? pack[key] : key;
         if (vars)
-            Object.keys(vars).forEach(function (k) { s = String(s).replace("{" + k + "}", vars[k]); });
+            Object.keys(vars).forEach(function (k) { s = String(s).replace("{" + k + "}", String(vars[k])); });
         return s;
     }
     function escapeHtml(s) {
@@ -1634,10 +1634,12 @@
             muscle.setAttribute("data-stamp", muscleKey);
         }
     }
-    function bind(id, event, fn) {
-        var el = document.getElementById(id);
-        if (el)
-            el.addEventListener(event, fn);
+    function listen(target, type, handler, options) {
+        if (target && type && handler)
+            target.addEventListener(type, handler, options);
+    }
+    function bind(id, type, handler) {
+        listen(document.getElementById(id), type, handler);
     }
     function safe(fn) { try {
         fn();
@@ -1647,7 +1649,7 @@
     } }
     safe(function () { document.getElementById("sessionDate").value = today(); });
     safe(function () {
-        document.addEventListener("focusin", function (e) {
+        listen(document, "focusin", function (e) {
             var el = e.target;
             if (!el || (el.tagName !== "INPUT" && el.tagName !== "SELECT"))
                 return;
@@ -1721,7 +1723,7 @@
         hideSuggest();
         el.focus();
     });
-    document.addEventListener("pointerdown", function (e) {
+    listen(document, "pointerdown", function (e) {
         var box = document.getElementById("exerciseSuggest");
         var input = document.getElementById("exercise");
         if (!box || box.classList.contains("hidden"))
@@ -1730,7 +1732,7 @@
             return;
         hideSuggest();
     });
-    document.addEventListener("pointerdown", function (e) {
+    listen(document, "pointerdown", function (e) {
         if (e.target.closest(".list-suggest") || e.target.closest("[data-se]"))
             return;
         document.querySelectorAll(".list-suggest").forEach(function (el) {
@@ -1745,14 +1747,14 @@
             if (pages)
                 pages.style.overflowY = on ? "hidden" : "";
         }
-        document.addEventListener("pointerdown", function (e) {
+        listen(document, "pointerdown", function (e) {
             var box = e.target.closest(".suggest");
             if (!box || box.classList.contains("hidden"))
                 return;
             drag = { y: e.clientY, id: e.pointerId, pick: e.target.closest("[data-pick], [data-list-pick]") };
             lockPage(true);
         }, true);
-        document.addEventListener("pointermove", function (e) {
+        listen(document, "pointermove", function (e) {
             if (!drag || e.pointerId !== drag.id)
                 return;
             if (Math.abs(e.clientY - drag.y) > 8)
@@ -1786,8 +1788,8 @@
                 menu.innerHTML = "";
             }
         }
-        document.addEventListener("pointerup", finish, true);
-        document.addEventListener("pointercancel", finish, true);
+        listen(document, "pointerup", finish, true);
+        listen(document, "pointercancel", finish, true);
     })();
     bind("exercise", "input", function () { updateLastHint(); showSuggest(); });
     bind("exercise", "focus", showSuggest);
@@ -1814,7 +1816,7 @@
         });
     }
     function applyChartRange(next) {
-        chartRange = next || "7";
+        chartRange = (next || "7");
         document.querySelectorAll("#chartRange button").forEach(function (x) {
             x.classList.toggle("active", x.getAttribute("data-range") === chartRange);
         });
@@ -1916,7 +1918,7 @@
     });
     var perfDaysEl = document.getElementById("perfDays");
     if (perfDaysEl)
-        perfDaysEl.addEventListener("touchmove", function (e) { e.stopPropagation(); }, { passive: true });
+        listen(perfDaysEl, "touchmove", function (e) { e.stopPropagation(); }, { passive: true });
     bind("perfList", "click", function (e) {
         if (e.target.closest(".cmp-val"))
             return;
@@ -1929,7 +1931,7 @@
     });
     var perfListEl = document.getElementById("perfList");
     if (perfListEl)
-        perfListEl.addEventListener("click", function (e) {
+        listen(perfListEl, "click", function (e) {
             var btn = e.target.closest(".cmp-val");
             if (!btn || !btn.getAttribute("data-alt"))
                 return;
@@ -2074,7 +2076,7 @@
             if (last && last !== row)
                 last.parentNode.insertBefore(row, last.nextSibling);
         }
-        host.addEventListener("pointerdown", function (e) {
+        listen(host, "pointerdown", function (e) {
             var handle = e.target.closest(".drag-handle");
             if (!handle)
                 return;
@@ -2088,7 +2090,7 @@
             if (handle.setPointerCapture)
                 handle.setPointerCapture(e.pointerId);
         });
-        host.addEventListener("pointermove", function (e) {
+        listen(host, "pointermove", function (e) {
             if (!dragRow)
                 return;
             e.preventDefault();
@@ -2117,13 +2119,13 @@
             render();
             renderFromList();
         }
-        host.addEventListener("pointerup", finish);
-        host.addEventListener("pointercancel", finish);
-        host.addEventListener("input", function (e) {
+        listen(host, "pointerup", finish);
+        listen(host, "pointercancel", finish);
+        listen(host, "input", function (e) {
             if (e.target.matches("[data-se]"))
                 showListSuggest(e.target);
         });
-        host.addEventListener("focusin", function (e) {
+        listen(host, "focusin", function (e) {
             if (e.target.matches("[data-se]"))
                 showListSuggest(e.target);
         });
@@ -2173,6 +2175,8 @@
         notify(t("added"));
     });
     function setUnit(next) {
+        if (next !== "kg" && next !== "lbs")
+            return;
         unit = next;
         localStorage.setItem("workout-tracker-web-app.unit", unit);
         document.querySelectorAll("[data-unit]").forEach(function (b) {
@@ -2379,7 +2383,7 @@
         saveSets([]);
         render();
     });
-    document.addEventListener("click", function (e) {
+    listen(document, "click", function (e) {
         var btn = e.target.closest("[data-bs-target]");
         if (!btn)
             return;
