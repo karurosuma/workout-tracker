@@ -175,8 +175,13 @@
         var pct = {};
         var maxVol = 0;
         BODY_PARTS.forEach(function (part?: any) { if (totals[part.id] > maxVol) maxVol = totals[part.id]; });
+        BODY_PARTS.forEach(function (part?: any) { pct[part.id] = grand > 0 ? Math.round((totals[part.id] / grand) * 100) : 0; });
+        var names = Object.keys(unmatched).filter(Boolean);
+        var stampParts = [];
+        BODY_PARTS.forEach(function (part?: any) { stampParts.push(part.id + ":" + Math.round(totals[part.id] || 0)); });
+        var stamp = gender + "|" + stampParts.join(",") + "|" + names.join(",");
+        if (scope.getAttribute && scope.getAttribute("data-stamp") === stamp && scope.querySelector(".body-lines path")) return;
         BODY_PARTS.forEach(function (part?: any) {
-          pct[part.id] = grand > 0 ? Math.round((totals[part.id] / grand) * 100) : 0;
           scope.querySelectorAll('.body-region[data-part="' + part.id + '"]').forEach(function (node?: any) {
             var color = bodyColor(totals[part.id], maxVol);
             node.setAttribute("fill", color);
@@ -197,12 +202,12 @@
           else el.textContent = value + "%";
           el.classList.toggle("on", value > 0);
         });
-        var names = Object.keys(unmatched).filter(Boolean);
         var box = scope.querySelector(".body-unmatched");
         if (box) {
           box.textContent = names.length ? t("bodyUnmatched", { names: names.join(", ") }) : "";
         }
         layoutBodyLines(scope);
+        if (scope.setAttribute && scope.querySelector(".body-lines path")) scope.setAttribute("data-stamp", stamp);
       }
 
       function layoutBodyLines(root?: any) {
@@ -553,8 +558,73 @@
       persistTimer = setTimeout(flushSql, 400);
     }
     function loadSets() { return memoryStore.sets.slice(); }
+    var setIndex: SetIndex | null = null;
+    var setIndexRev = 0;
+    function invalidateSets() {
+      setIndex = null;
+      setIndexRev++;
+    }
+    function rememberSets(sets?: any) {
+      memoryStore.sets = (sets || []).slice();
+      invalidateSets();
+    }
+    function indexSets(): SetIndex {
+      if (setIndex) return setIndex;
+      var sets = memoryStore.sets;
+      var byDate: Record<string, WorkoutSet[]> = {};
+      var first: Record<string, string> = {};
+      var bucket: Record<string, Record<string, DayStat>> = {};
+      var named: Record<string, string> = {};
+      var latest: { name: string; at: number; date: string }[] = [];
+      for (var i = 0; i < sets.length; i++) {
+        var s = sets[i];
+        var date = s.date || "";
+        if (date) {
+          if (!byDate[date]) byDate[date] = [];
+          byDate[date].push(s);
+        }
+        var raw = String(s.exercise || "").trim();
+        var key = raw.toLowerCase();
+        if (!key) continue;
+        if (!named[key]) named[key] = raw;
+        if (!first[key] || (date && date < first[key])) first[key] = date;
+        if (date) {
+          if (!bucket[key]) bucket[key] = {};
+          if (!bucket[key][date]) bucket[key][date] = { date: date, sets: 0, vol: 0, best: 0 };
+          var stat = bucket[key][date];
+          var weight = Number(s.weight) || 0;
+          stat.sets++;
+          stat.vol += weight * (Number(s.reps) || 0);
+          if (weight > stat.best) stat.best = weight;
+        }
+        latest.push({ name: raw, at: Number(s.createdAt) || 0, date: date });
+      }
+      var history: Record<string, DayStat[]> = {};
+      Object.keys(bucket).forEach(function (key?: any) {
+        history[key] = Object.keys(bucket[key]).sort().map(function (day?: any) { return bucket[key][day]; });
+      });
+      latest.sort(function (a?: any, b?: any) {
+        if (b.at !== a.at) return b.at - a.at;
+        return a.date < b.date ? 1 : a.date > b.date ? -1 : 0;
+      });
+      var recent: string[] = [];
+      var seenRecent: Record<string, number> = {};
+      latest.forEach(function (row?: any) {
+        var key = row.name.toLowerCase();
+        if (!seenRecent[key]) { seenRecent[key] = 1; recent.push(row.name); }
+      });
+      setIndex = {
+        byDate: byDate,
+        dates: Object.keys(byDate).sort(),
+        first: first,
+        history: history,
+        recent: recent,
+        names: Object.keys(named).map(function (key?: any) { return named[key]; })
+      };
+      return setIndex;
+    }
     function saveSets(sets?: any) {
-      memoryStore.sets = sets.slice();
+      rememberSets(sets);
       if (sqlDb) persistSql();
       else { try { localStorage.setItem("workout-tracker-web-app.sets.v1", JSON.stringify(sets)); } catch (e) {} }
     }
@@ -611,11 +681,11 @@
           sqlDb = saved ? new SQL.Database(new Uint8Array(saved)) : new SQL.Database();
           ensureSchema();
           var rows = rowsFromSql();
-          if (rows.length) memoryStore.sets = rows;
+          if (rows.length) rememberSets(rows);
           else {
             try {
               var legacy = JSON.parse(localStorage.getItem("workout-tracker-web-app.sets.v1") || "[]");
-              if (Array.isArray(legacy) && legacy.length) { memoryStore.sets = legacy; replaceSqlSets(legacy); persistSql(); }
+              if (Array.isArray(legacy) && legacy.length) { rememberSets(legacy); replaceSqlSets(legacy); persistSql(); }
             } catch (e) {}
           }
         });
@@ -648,18 +718,17 @@
     function lastSession(exercise?: any, beforeDate?: any) {
       var name = String(exercise || "").trim().toLowerCase();
       if (!name || !beforeDate) return null;
-      var byDate = {};
-      loadSets().forEach(function (s?: any) {
-        if (String(s.exercise || "").trim().toLowerCase() !== name) return;
-        if (!s.date || s.date >= beforeDate) return;
-        if (!byDate[s.date]) byDate[s.date] = { sets: 0, vol: 0 };
-        byDate[s.date].sets++;
-        byDate[s.date].vol += (Number(s.weight) || 0) * (Number(s.reps) || 0);
-      });
-      var dates = Object.keys(byDate).sort();
-      if (!dates.length) return null;
-      var d = dates[dates.length - 1];
-      return { date: d, sets: byDate[d].sets, vol: byDate[d].vol };
+      var rows = indexSets().history[name];
+      if (!rows || !rows.length) return null;
+      var lo = 0;
+      var hi = rows.length - 1;
+      var found = -1;
+      while (lo <= hi) {
+        var mid = (lo + hi) >> 1;
+        if (rows[mid].date < beforeDate) { found = mid; lo = mid + 1; }
+        else hi = mid - 1;
+      }
+      return found < 0 ? null : rows[found];
     }
     function deltaLine(sets?: any, vol?: any, prev?: any) {
       if (!prev || !prev.sets) return "";
@@ -674,14 +743,15 @@
     function lastWeightFor(exercise?: any, excludeDate?: any) {
       var name = String(exercise || "").trim().toLowerCase();
       if (!name) return null;
-      var best = null, bestDate = "";
-      loadSets().forEach(function (s?: any) {
-        if (String(s.exercise || "").trim().toLowerCase() !== name) return;
-        if (!s.date || (excludeDate && s.date >= excludeDate)) return;
-        if (!bestDate || s.date > bestDate || (s.date === bestDate && (Number(s.weight) || 0) > (best || 0))) {
-          bestDate = s.date; best = Number(s.weight) || 0;
-        }
-      });
+      var rows = indexSets().history[name];
+      if (!rows) return null;
+      var best = null;
+      var bestDate = "";
+      for (var i = 0; i < rows.length; i++) {
+        var row = rows[i];
+        if (!row.date || (excludeDate && row.date >= excludeDate)) continue;
+        if (!bestDate || row.date > bestDate) { bestDate = row.date; best = row.best; }
+      }
       return best;
     }
     function showSuggest() {
@@ -767,6 +837,7 @@
       return d.getFullYear() + "-" + m + "-" + day;
     }
     function recentNames(sets?: any) {
+      if (!sets || sets.length === memoryStore.sets.length) return indexSets().recent.slice();
       var ordered = sets.slice().sort(function (a?: any, b?: any) {
         var ta = Number(a.createdAt) || 0;
         var tb = Number(b.createdAt) || 0;
@@ -781,6 +852,7 @@
       return out;
     }
     function unique(sets?: any) {
+      if (!sets || sets.length === memoryStore.sets.length) return indexSets().names.slice();
       var seen = {}, out = [];
       sets.forEach(function (s?: any) {
         var n = String(s.exercise || "").trim();
@@ -805,6 +877,7 @@
       return map[name] && map[name] < date ? "" : "<span class=\"badge-new\">" + escapeHtml(t("newBadge")) + "</span>";
     }
     function firstDates(sets?: any) {
+      if (!sets || sets.length === memoryStore.sets.length) return indexSets().first;
       var map = {};
       sets.forEach(function (s?: any) {
         var n = String(s.exercise || "").trim().toLowerCase();
@@ -814,44 +887,52 @@
       return map;
     }
 
+    function activePage() {
+      var page = document.querySelector(".page.active");
+      return page ? page.id : "page-log";
+    }
+    function paint(el?: any, stamp?: any, html?: any) {
+      if (!el || el.getAttribute("data-stamp") === stamp) return;
+      el.innerHTML = html;
+      el.setAttribute("data-stamp", stamp);
+    }
+    function renderLog() {
+      var idx = indexSets();
+      var date = document.getElementById("sessionDate").value || today();
+      var stamp = setIndexRev + "|" + date + "|" + unit + "|" + locale;
+      var day = idx.byDate[date] || [];
+      paint(document.getElementById("logList"), stamp, day.length
+        ? groupedLog(day, date, idx.first, { openLatest: true, time: true, desc: true })
+        : "<div class=\"muted\">" + t("empty") + "</div>");
+      var names = idx.recent;
+      paint(document.getElementById("chips"), stamp, names.slice(0, 12).map(function (n?: any) {
+        return "<button class=\"chip\" data-chip=\"" + escapeHtml(n) + "\">" + escapeHtml(n) + "</button>";
+      }).join(""));
+      paint(document.getElementById("exerciseList"), stamp, names.map(function (n?: any) {
+        return "<option value=\"" + escapeHtml(n) + "\">";
+      }).join(""));
+      updateLastHint();
+      if (logMode === "list") renderFromList();
+    }
     function render() {
       safe(function () {
-      var sets = loadSets();
-      var first = firstDates(sets);
-      var date = document.getElementById("sessionDate").value || today();
-      var day = sets.filter(function (s?: any) { return s.date === date; });
-      document.getElementById("logList").innerHTML = day.length
-        ? groupedLog(day, date, first, { openLatest: true, time: true, desc: true })
-        : "<div class=\"muted\">" + t("empty") + "</div>";
-      var names = recentNames(sets);
-      document.getElementById("chips").innerHTML = names.slice(0, 12).map(function (n?: any) {
-        return "<button class=\"chip\" data-chip=\"" + escapeHtml(n) + "\">" + escapeHtml(n) + "</button>";
-      }).join("");
-      var list = document.getElementById("exerciseList");
-      if (list) list.innerHTML = names.map(function (n?: any) { return "<option value=\"" + escapeHtml(n) + "\">"; }).join("");
-      updateLastHint();
-      var page = document.querySelector(".page.active");
-      var pageId = page ? page.id : "page-log";
-      if (pageId === "page-perf") {
-        safe(renderPerf);
-        ensureMaps(document.getElementById("perfBodyMap")).then(function () { safe(updateBodyMaps); });
-      }
-      if (pageId === "page-set" || pageId === "page-lists") safe(renderSched);
-      if (pageId === "page-rename") safe(renderRenameList);
-      if (pageId === "page-records") safe(renderRecords);
-      if (pageId === "page-log" && logMode === "list") safe(renderFromList);
-      if (pageId === "page-charts") {
-        ensureMaps(document.getElementById("chartsBodyMap")).then(function () { safe(updateBodyMaps); });
-        safe(renderCharts);
-      }
+        var pageId = activePage();
+        if (pageId === "page-log") renderLog();
+        else if (pageId === "page-perf") {
+          safe(renderPerf);
+          ensureMaps(document.getElementById("perfBodyMap")).then(function () { safe(updateBodyMaps); });
+        } else if (pageId === "page-charts") {
+          ensureMaps(document.getElementById("chartsBodyMap")).then(function () { safe(updateBodyMaps); });
+          safe(renderCharts);
+        } else if (pageId === "page-set" || pageId === "page-lists") safe(renderSched);
+        else if (pageId === "page-rename") safe(renderRenameList);
+        else if (pageId === "page-records") safe(renderRecords);
       });
     }
 
     var perfReady = false;
     function trainedDates() {
-      var seen = {};
-      loadSets().forEach(function (s?: any) { if (s.date) seen[s.date] = 1; });
-      return Object.keys(seen).sort();
+      return indexSets().dates.slice();
     }
     function groupedLog(list?: any, date?: any, first?: any, opts?: any) {
       opts = opts || {};
@@ -910,16 +991,19 @@
       if (dates.length && dates.indexOf(date) === -1) date = dates[dates.length - 1];
       if (el) {
         var options = dates.slice().reverse();
-        el.innerHTML = (options.length ? options : [date]).map(function (d?: any) {
-          return "<option value=\"" + d + "\">" + d + "</option>";
-        }).join("");
+        var dateKey = dates.join(",");
+        if (el.getAttribute("data-stamp") !== dateKey) {
+          el.innerHTML = (options.length ? options : [date]).map(function (d?: any) {
+            return "<option value=\"" + d + "\">" + d + "</option>";
+          }).join("");
+          el.setAttribute("data-stamp", dateKey);
+        }
         el.value = date;
       }
-      var sets = loadSets().filter(function (s?: any) { return s.date === date; });
-      var first = firstDates(loadSets());
-      document.getElementById("perfList").innerHTML = sets.length
-        ? groupedLog(sets, date, first, { compare: true })
-        : "<div class=\"muted\">" + t("noDay") + "</div>";
+      var sets = indexSets().byDate[date] || [];
+      paint(document.getElementById("perfList"), setIndexRev + "|" + date + "|" + unit + "|" + locale, sets.length
+        ? groupedLog(sets, date, indexSets().first, { compare: true })
+        : "<div class=\"muted\">" + t("noDay") + "</div>");
     }
     function shiftPerf(dir?: any) {
       var dates = trainedDates();
@@ -1039,6 +1123,13 @@
     function renderFromList() {
       var host = document.getElementById("fromList");
       if (!host) return;
+      var lists = loadSched();
+      var idx = window.__li || 0;
+      if (!lists[idx]) idx = 0;
+      var chosen = lists[idx];
+      var dateEl = document.getElementById("sessionDate");
+      var stamp = setIndexRev + "|" + ((dateEl && dateEl.value) || "") + "|" + unit + "|" + locale + "|" + idx + "|" + (chosen ? (chosen.exercises || []).join("\n") : "") + "|" + JSON.stringify(exUnits);
+      if (host.getAttribute("data-stamp") === stamp) return;
       var savedOpen = {};
       var savedW = {};
       var savedR = {};
@@ -1053,13 +1144,11 @@
         if (w) savedW[key] = w.value;
         if (r) savedR[key] = r.value;
       });
-      var lists = loadSched();
       if (!lists.length) {
         host.innerHTML = "<div class=\"muted\">" + (I18N[locale] || I18N.zh).noList + "</div>";
+        host.setAttribute("data-stamp", stamp);
         return;
       }
-      var idx = window.__li || 0;
-      if (!lists[idx]) idx = 0;
       window.__li = idx;
       var opts = lists.map(function (l?: any, i?: any) {
         return "<option value=\"" + i + "\"" + (i === idx ? " selected" : "") + ">" + l.name + "</option>";
@@ -1085,6 +1174,7 @@
       }).join("");
       host.innerHTML = "<select id=\"listPick\">" + opts + "</select>" +
         (htmlRows ? "<div class=\"accordion\">" + htmlRows + "</div>" : "<div class=\"muted\">" + t("noExercises") + "</div>");
+      host.setAttribute("data-stamp", stamp);
     }
 
     var chartList = [];
@@ -1159,9 +1249,15 @@
       }
       var spin = document.getElementById("chartSpin");
       if (spin) spin.remove();
+      var fromEl = document.getElementById("chartFrom");
+      var toEl = document.getElementById("chartTo");
+      var stamp = setIndexRev + "|" + chartRange + "|" + ((fromEl && fromEl.value) || "") + "|" + ((toEl && toEl.value) || "") + "|" + chartMode + "|" + unit + "|" + locale + "|" + theme;
+      var el = document.getElementById("charts");
+      var muscle = document.getElementById("muscleSets");
+      if (el && muscle && el.getAttribute("data-stamp") === stamp && muscle.getAttribute("data-stamp") === stamp) return;
       var sets = loadSets().filter(function (s?: any) { return inRange(s.date); });
       renderMuscleTable(sets);
-      var el = document.getElementById("charts");
+      if (muscle) muscle.setAttribute("data-stamp", stamp);
       clearCharts();
       var by = {};
       sets.forEach(function (s?: any) {
@@ -1172,10 +1268,15 @@
       var names = Object.keys(by).sort();
       var head = document.getElementById("chartsHead");
       if (head) head.textContent = t(chartMode === "volume" ? "volume" : chartMode === "sets" ? "setsChart" : "bestWeight");
-      if (!names.length) { el.innerHTML = "<div class=\"card\"><div class=\"muted\">" + t("noData") + "</div></div>"; return; }
+      if (!names.length) {
+        el.innerHTML = "<div class=\"card\"><div class=\"muted\">" + t("noData") + "</div></div>";
+        if (el) el.setAttribute("data-stamp", stamp);
+        return;
+      }
       el.innerHTML = names.map(function (n?: any, i?: any) {
         return "<div class=\"card\"><div class=\"chart-title\">" + escapeHtml(n) + "</div><div id=\"chart-" + i + "\"></div></div>";
       }).join("");
+      var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ffd60a";
       names.forEach(function (n?: any, i?: any) {
         var pts = by[n].slice().sort(function (a?: any, b?: any) { return a.date < b.date ? -1 : 1; });
         var keys;
@@ -1198,7 +1299,6 @@
         }
         var node = document.getElementById("chart-" + i);
         if (!node || typeof ApexCharts === "undefined") return;
-        var accent = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#ffd60a";
         var chart = new ApexCharts(node, {
           chart: { type: "area", height: 220, animations: { enabled: false }, background: "transparent", toolbar: { show: false } },
           theme: { mode: "dark" },
@@ -1222,6 +1322,7 @@
         chart.render().then(function () { try { chart.resize(); } catch (err) {} });
         chartList.push(chart);
       });
+      if (el) el.setAttribute("data-stamp", stamp);
     }
 
     function bind(id?: any, event?: any, fn?: any) {
@@ -1248,6 +1349,7 @@
         var scroller = document.querySelector(".pages");
         if (scroller) scroller.scrollTo({ top: 0, behavior: "smooth" });
         applyLang();
+        if (page === "log") renderLog();
         if (page === "perf") {
           renderPerf();
           ensureMaps(document.getElementById("perfBodyMap")).then(function () { updateBodyMaps(); });
@@ -1257,7 +1359,6 @@
           renderCharts();
         }
         if (page === "set") renderSched();
-        if (page === "log" && logMode === "list") renderFromList();
       });
     });
 
@@ -1866,7 +1967,7 @@
             try {
               sqlDb = new SQL_LIB.Database(bytes);
               ensureSchema();
-              memoryStore.sets = rowsFromSql();
+              rememberSets(rowsFromSql());
               var lists = readListsSql();
               if (lists) saveSched(lists);
               persistSql();

@@ -28,6 +28,22 @@ interface ThemePack {
   bar: string;
 }
 
+interface DayStat {
+  date: string;
+  sets: number;
+  vol: number;
+  best: number;
+}
+
+interface SetIndex {
+  byDate: Record<string, WorkoutSet[]>;
+  dates: string[];
+  first: Record<string, string>;
+  history: Record<string, DayStat[]>;
+  recent: string[];
+  names: string[];
+}
+
 interface MuscleData {
   exercises: Record<string, string[]>;
   keywords: Record<string, string[]>;

@@ -28,7 +28,24 @@ export interface ThemePack {
   bar: string;
 }
 
+export interface DayStat {
+  date: string;
+  sets: number;
+  vol: number;
+  best: number;
+}
+
+export interface SetIndex {
+  byDate: Record<string, WorkoutSet[]>;
+  dates: string[];
+  first: Record<string, string>;
+  history: Record<string, DayStat[]>;
+  recent: string[];
+  names: string[];
+}
+
 export interface MuscleData {
   exercises: Record<string, string[]>;
   keywords: Record<string, string[]>;
 }
+
