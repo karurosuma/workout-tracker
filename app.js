@@ -898,12 +898,15 @@
         catch (e) { }
     }
     function applyRenames() {
-        var from = "二頭肌彎舉";
         var to = "二頭肌彎舉機";
+        function match(name) {
+            var raw = String(name || "").trim();
+            return raw === "二頭肌彎舉" || raw.toLowerCase() === "biceps curl";
+        }
         var sets = memoryStore.sets;
         var setChanged = false;
         for (var i = 0; i < sets.length; i++) {
-            if (String(sets[i].exercise || "").trim() === from) {
+            if (match(sets[i].exercise)) {
                 sets[i].exercise = to;
                 setChanged = true;
             }
@@ -914,7 +917,7 @@
         var listChanged = false;
         lists.forEach(function (list) {
             (list.exercises || []).forEach(function (name, index) {
-                if (String(name || "").trim() === from) {
+                if (match(name)) {
                     list.exercises[index] = to;
                     listChanged = true;
                 }
@@ -1831,7 +1834,6 @@
         { id: "reverse-fly", group: "shoulders", name: "反向飛鳥", zh: "反向飛鳥", en: "反向飛鳥", src: "exercises/reverse-fly.jpg" },
         { id: "db-curl", group: "arms", name: "啞鈴二頭肌彎舉", zh: "啞鈴二頭肌彎舉", en: "啞鈴二頭肌彎舉", src: "exercises/db-curl.jpg" },
         { id: "curl-machine", group: "arms", name: "二頭肌彎舉機", zh: "二頭肌彎舉機", en: "二頭肌彎舉機", src: "exercises/curl-machine.jpg" },
-        { id: "barbell-curl", group: "arms", name: "biceps curl", zh: "biceps curl", en: "biceps curl", src: "exercises/barbell-curl.jpg" },
         { id: "hammer-cross", group: "arms", name: "啞鈴跨身錘式彎舉", zh: "啞鈴跨身錘式彎舉", en: "啞鈴跨身錘式彎舉", src: "exercises/hammer-cross.jpg" },
         { id: "cable-hammer", group: "arms", name: "cable hammer curl", zh: "cable hammer curl", en: "cable hammer curl", src: "exercises/cable-hammer.jpg" },
         { id: "pushdown", group: "arms", name: "三頭肌下壓", zh: "三頭肌下壓", en: "三頭肌下壓", src: "exercises/pushdown.jpg" },

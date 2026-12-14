@@ -1,4 +1,4 @@
-const CACHE = "workout-tracker-web-app-v310";
+const CACHE = "workout-tracker-web-app-v311";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -24,7 +24,6 @@ const PRECACHE = [
   "./exercises/reverse-fly.jpg",
   "./exercises/db-curl.jpg",
   "./exercises/curl-machine.jpg",
-  "./exercises/barbell-curl.jpg",
   "./exercises/hammer-cross.jpg",
   "./exercises/cable-hammer.jpg",
   "./exercises/pushdown.jpg",
