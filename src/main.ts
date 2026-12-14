@@ -187,7 +187,10 @@
         var stampParts = [];
         BODY_PARTS.forEach(function (part?: BodyPart) { stampParts.push(part.id + ":" + Math.round(totals[part.id] || 0)); });
         var stamp = gender + "|" + stampParts.join(",") + "|" + names.join(",");
-        if (scope.getAttribute && scope.getAttribute("data-stamp") === stamp && scope.querySelector(".body-lines path")) return;
+        if (scope.getAttribute && scope.getAttribute("data-stamp") === stamp && scope.querySelector(".body-lines path")) {
+          layoutBodyLines(scope, stamp);
+          return;
+        }
         BODY_PARTS.forEach(function (part?: BodyPart) {
           scope.querySelectorAll('.body-region[data-part="' + part.id + '"]').forEach(function (node?: Element) {
             var color = bodyColor(totals[part.id], maxVol);
@@ -213,19 +216,20 @@
         if (box) {
           box.textContent = names.length ? t("bodyUnmatched", { names: names.join(", ") }) : "";
         }
-        layoutBodyLines(scope);
+        layoutBodyLines(scope, stamp);
         if (scope.setAttribute && scope.querySelector(".body-lines path")) scope.setAttribute("data-stamp", stamp);
       }
 
-      function layoutBodyLines(root?: MapHost | null) {
+      function layoutBodyLines(root?: MapHost | null, stamp?: string) {
         var scope: MapHost = root || (document as MapHost);
-        var pending = false;
         scope.querySelectorAll(".body-stage").forEach(function (stage?: Element) {
           var svg = stage.querySelector(".body-lines");
           var art = stage.querySelector(".body-svg:not(.is-off)");
           if (!svg || !art) return;
           var sr = stage.getBoundingClientRect();
           if (!sr.width || !sr.height) return;
+          var laid = (stamp || "") + "|" + (stage.getAttribute("data-view") || "") + "|" + Math.round(sr.width);
+          if (stage.getAttribute("data-laid") === laid && svg.querySelector("path")) return;
           svg.setAttribute("viewBox", "0 0 " + sr.width + " " + sr.height);
           var regions = {};
           art.querySelectorAll(".body-region").forEach(function (node?: Element) {
@@ -248,19 +252,28 @@
           });
           ["left", "right"].forEach(function (side?: any) {
             var items = sides[side].sort(function (a?: any, b?: any) { return a.y - b.y; });
-            var gap = 58;
+            var gap = 8;
+            items.forEach(function (item?: any) {
+              item.h = item.label.offsetHeight || 44;
+              item.y = item.y - item.h / 2;
+            });
             for (var i = 1; i < items.length; i++) {
-              if (items[i].y - items[i - 1].y < gap) items[i].y = items[i - 1].y + gap;
+              var need = items[i - 1].y + items[i - 1].h + gap;
+              if (items[i].y < need) items[i].y = need;
             }
             var last = items[items.length - 1];
-            if (last && last.y > sr.height - 24) {
-              var shift = last.y - (sr.height - 24);
+            if (last && last.y + last.h > sr.height - 4) {
+              var shift = last.y + last.h - (sr.height - 4);
               for (var j = items.length - 1; j >= 0; j--) {
                 items[j].y -= shift;
-                if (j > 0 && items[j].y - items[j - 1].y < gap) items[j - 1].y = items[j].y - gap;
+                if (j > 0 && items[j].y < items[j - 1].y + items[j - 1].h + gap) items[j - 1].y = items[j].y - items[j - 1].h - gap;
               }
             }
-            items.forEach(function (item?: any) { item.label.style.top = item.y + "px"; });
+            if (items.length && items[0].y < 4) {
+              var down = 4 - items[0].y;
+              items.forEach(function (item?: any) { item.y += down; });
+            }
+            items.forEach(function (item?: any) { item.label.style.top = Math.round(item.y) + "px"; });
           });
           var markup = "";
           stage.querySelectorAll(".body-pct").forEach(function (label?: Element) {
@@ -287,8 +300,8 @@
             markup += "<circle cx=\"" + best.x + "\" cy=\"" + best.y + "\" r=\"3.5\" fill=\"" + fill + "\"/>";
           });
           svg.innerHTML = markup;
+          stage.setAttribute("data-laid", laid);
         });
-        if (pending) setTimeout(function () { layoutBodyLines(root); }, 150);
       }
 
       function todayPieSeries(sets?: WorkoutSet[], index?: unknown) {
