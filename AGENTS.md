@@ -1,4 +1,4 @@
-You are maintaining a workout-tracker PWA. The page shell is index.html. Styles, markup, and app logic are TypeScript in src/ and compile to app.js. Data stays on the device. Deploy by pushing to GitHub Pages.
+You are maintaining a workout-tracker PWA. The page shell is index.html. App logic is TypeScript in src/ and compiles to app.js. app.js is generated, so it is not counted as JavaScript. Data stays on the device. Deploy by pushing to GitHub Pages.
 
 Live: https://karurosuma.github.io/workout-tracker/
 Repo: https://github.com/karurosuma/workout-tracker
@@ -8,7 +8,7 @@ Repo: https://github.com/karurosuma/workout-tracker
 - Custom CSS. No Bootstrap. Bootstrap Icons only, local in vendor/.
 - ApexCharts, local, loaded only when Charts is opened.
 - sql.js WASM, local, for SQLite. Persisted in IndexedDB. Weights stored in kg.
-- TypeScript in src/. `src/main.ts` is the app, `src/styles.ts` is the CSS, `src/shell.ts` is the page markup, `src/types.ts` is the data model, `src/global.d.ts` is the browser and sql.js types. data-i18n for Traditional Chinese and English. Run `npm run build` after a source change. The site loads the compiled `app.js`. Do not put the app logic back in index.html.
+- TypeScript in src/. `src/main.ts` is the app, `src/styles.ts` is the later CSS (injected on startup), `src/types.ts` is the data model, `src/global.d.ts` is the browser and sql.js types. Page markup and the base CSS stay in index.html. data-i18n for Traditional Chinese and English. Run `npm run build` after a source change. The site loads the compiled `app.js`. Do not put the app logic back in index.html.
 - Service worker cache-first. Register ./sw.js. Bump CACHE in sw.js on every change. Precache the shell: index, app.js, manifest, muscles, body photos, map SVGs, icons, fonts, sql.js, and ApexCharts.
 - muscles.json plus an embedded MUSCLE_DATA fallback in src/main.ts.
 - Body maps are separate files, bodies/map-perf-front.svg, map-perf-back.svg, map-charts-front.svg, map-charts-back.svg. Load them when that page opens. Inject with DOMParser so the SVG stays valid. Show a small spinner while they load.
@@ -80,7 +80,7 @@ Settings
 
 ## When changing the app
 
-1. Edit src/main.ts for behavior, src/shell.ts for markup, and src/styles.ts for CSS. Run `npm run build` so app.js is updated. If muscles.json changes, update the embedded MUSCLE_DATA too. If a body map changes, keep the SVG files and the page sections valid.
+1. Edit src/main.ts for behavior, index.html for markup and base CSS, and src/styles.ts for the later CSS. Run `npm run build` so app.js is updated. If muscles.json changes, update the embedded MUSCLE_DATA too. If a body map changes, keep the SVG files and the page sections valid.
 2. Bump CACHE in sw.js.
 3. Push to GitHub. Do not send index.html, sw.js, or a zip unless asked.
 4. Tell the user to hard-refresh, or pull down from the top, to load the new cache.

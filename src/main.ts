@@ -1,5 +1,10 @@
 (function () {
-    mountApp();
+    if (!document.getElementById("app-css")) {
+      var extra = document.createElement("style");
+      extra.id = "app-css";
+      extra.textContent = appCss();
+      document.head.appendChild(extra);
+    }
     var gender: Gender = (localStorage.getItem("workout-tracker-web-app.gender") as Gender) || "male";
     var theme: ThemeName = (localStorage.getItem("workout-tracker-web-app.theme") as ThemeName) || "yellow";
     var THEMES: Record<ThemeName, ThemePack> = {
