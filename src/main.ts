@@ -1478,12 +1478,20 @@
     bind("chartRange", "click", function (e?: any) {
       var b = e.target.closest("[data-range]");
       if (!b) return;
-      if (b.getAttribute("data-range") !== "custom") {
-        chartDateLock = true;
+      if (b.getAttribute("data-range") === "custom") {
         var fromEl = document.getElementById("chartFrom");
         var toEl = document.getElementById("chartTo");
-        if (fromEl) fromEl.value = "";
-        if (toEl) toEl.value = "";
+        if (toEl && !toEl.value) toEl.value = today();
+        if (fromEl && !fromEl.value) {
+          var now = new Date();
+          fromEl.value = localDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 6));
+        }
+      } else {
+        chartDateLock = true;
+        var fromClear = document.getElementById("chartFrom");
+        var toClear = document.getElementById("chartTo");
+        if (fromClear) fromClear.value = "";
+        if (toClear) toClear.value = "";
         chartDateLock = false;
       }
       applyChartRange(b.getAttribute("data-range"));

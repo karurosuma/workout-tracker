@@ -168,19 +168,29 @@
       display: block;
       width: 100%;
       max-width: 100%;
-      min-width: 0 !important;
+      min-width: 0;
       box-sizing: border-box;
-      -webkit-appearance: none;
-      appearance: none;
+      color: #fff;
+      -webkit-text-fill-color: #fff;
+      color-scheme: dark;
     }
-    input[type="date"]::-webkit-date-and-time-value { text-align: center; min-width: 0; }
-    input[type="date"]::-webkit-datetime-edit { min-width: 0; padding: 0; text-align: center; width: 100%; }
-    input[type="date"]::-webkit-datetime-edit-fields-wrapper { display: flex; justify-content: center; width: 100%; }
+    input[type="date"]::-webkit-date-and-time-value,
+    input[type="date"]::-webkit-datetime-edit,
+    input[type="date"]::-webkit-datetime-edit-fields-wrapper,
+    input[type="date"]::-webkit-datetime-edit-text,
+    input[type="date"]::-webkit-datetime-edit-month-field,
+    input[type="date"]::-webkit-datetime-edit-day-field,
+    input[type="date"]::-webkit-datetime-edit-year-field {
+      color: #fff;
+      -webkit-text-fill-color: #fff;
+      text-align: center;
+    }
+    input[type="date"]::-webkit-datetime-edit { padding: 0; width: 100%; min-width: 100%; }
     input[type="date"], #perfDate, #recDate, #editDate { text-align: center; }
     .row { display: flex; gap: 8px; align-items: center; width: 100%; min-width: 0; max-width: 100%; margin-bottom: 12px; }
     .row > input { flex: 1 1 0; width: 0; margin: 0; min-width: 0; max-width: 100%; }
     .row > select { flex: 1 1 0; width: 0; margin: 0; min-width: 0; max-width: 100%; }
-    .row > input[type="date"] { flex: 1 1 0; width: 0 !important; min-width: 0 !important; max-width: 100% !important; margin: 0; }
+    .row > input[type="date"] { flex: 1 1 50%; width: auto !important; min-width: 9em !important; max-width: 100% !important; margin: 0; }
     .row .seg { flex: 0 0 132px; margin: 0; }
     .btn {
       display: inline-flex; align-items: center; justify-content: center;
