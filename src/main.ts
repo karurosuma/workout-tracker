@@ -1,4 +1,5 @@
 (function () {
+    mountApp();
     var gender: Gender = (localStorage.getItem("workout-tracker-web-app.gender") as Gender) || "male";
     var theme: ThemeName = (localStorage.getItem("workout-tracker-web-app.theme") as ThemeName) || "yellow";
     var THEMES: Record<ThemeName, ThemePack> = {

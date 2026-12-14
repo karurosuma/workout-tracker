@@ -11,5 +11,5 @@
     "types": [],
     "removeComments": false
   },
-  "include": ["src/main.ts", "src/global.d.ts"]
+  "files": ["src/global.d.ts", "src/styles.ts", "src/shell.ts", "src/main.ts"]
 }
