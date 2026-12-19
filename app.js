@@ -51,9 +51,10 @@ function appCss() {
       color: inherit;
       text-align: left;
     }
-    .ex-meta { display: inline-flex; align-items: center; gap: 8px; }
-    .ex-name-row { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; }
-    .ex-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ex-meta { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; white-space: nowrap; }
+    .ex-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1 1 auto; flex-wrap: nowrap; }
+    .ex-name { min-width: 0; flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ex-name-row .badge-new { flex: 0 0 auto; margin-left: 0; }
     .ex-now { display: inline-flex; align-items: center; gap: 10px; flex: 0 0 auto; font-weight: 650; font-size: 14px; white-space: nowrap; }
     .ex-chevron {
       width: 8px;
@@ -1522,17 +1523,17 @@ function appCss() {
                     return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div></div>";
                 return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div><span class=\"muted\" data-ago=\"" + (s.createdAt || 0) + "\">" + timeAgo(s.createdAt) + "</span></div>";
             }).join("");
-            var name = "<b>" + escapeHtml(k) + "</b>" + newMark(first, k, date);
+            var name = "<b class=\"ex-name\">" + escapeHtml(k) + "</b>" + newMark(first, k, date);
             var openCls = open ? " open" : "";
             if (opts.compare) {
                 var prev = lastSession(k, date);
                 return "<div class=\"ex-group" + openCls + "\"><div class=\"ex-head\">" +
-                    "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-chevron\"></span></button>" +
+                    "<button type=\"button\" class=\"ex-toggle\"><span class=\"ex-name-row\">" + name + "</span><span class=\"ex-chevron\"></span></button>" +
                     deltaLine(rows.length, vol, prev) +
                     "</div><div class=\"ex-body\">" + body + "</div></div>";
             }
             return "<div class=\"ex-group" + openCls + "\">" +
-                "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-meta\"><span class=\"muted\">" + rows.length + " " + t("setsWord") + "</span><span class=\"ex-chevron\"></span></span></button>" +
+                "<button type=\"button\" class=\"ex-toggle\"><span class=\"ex-name-row\">" + name + "</span><span class=\"ex-meta\"><span class=\"muted\">" + rows.length + " " + t("setsWord") + "</span><span class=\"ex-chevron\"></span></span></button>" +
                 "<div class=\"ex-body\">" + body + "</div></div>";
         }).join("");
         return opts.accordion ? "<div class=\"accordion\">" + html + "</div>" : html;

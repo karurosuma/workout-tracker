@@ -1081,17 +1081,17 @@
           if (!opts.time) return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div></div>";
           return "<div class=\"set\"><div class=\"muted\">" + fmt(s.weight) + " × " + s.reps + "</div><span class=\"muted\" data-ago=\"" + (s.createdAt || 0) + "\">" + timeAgo(s.createdAt) + "</span></div>";
         }).join("");
-        var name = "<b>" + escapeHtml(k) + "</b>" + newMark(first, k, date);
+        var name = "<b class=\"ex-name\">" + escapeHtml(k) + "</b>" + newMark(first, k, date);
         var openCls = open ? " open" : "";
         if (opts.compare) {
           var prev = lastSession(k, date);
           return "<div class=\"ex-group" + openCls + "\"><div class=\"ex-head\">" +
-            "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-chevron\"></span></button>" +
+            "<button type=\"button\" class=\"ex-toggle\"><span class=\"ex-name-row\">" + name + "</span><span class=\"ex-chevron\"></span></button>" +
             deltaLine(rows.length, vol, prev) +
             "</div><div class=\"ex-body\">" + body + "</div></div>";
         }
         return "<div class=\"ex-group" + openCls + "\">" +
-          "<button type=\"button\" class=\"ex-toggle\"><span>" + name + "</span><span class=\"ex-meta\"><span class=\"muted\">" + rows.length + " " + t("setsWord") + "</span><span class=\"ex-chevron\"></span></span></button>" +
+          "<button type=\"button\" class=\"ex-toggle\"><span class=\"ex-name-row\">" + name + "</span><span class=\"ex-meta\"><span class=\"muted\">" + rows.length + " " + t("setsWord") + "</span><span class=\"ex-chevron\"></span></span></button>" +
           "<div class=\"ex-body\">" + body + "</div></div>";
       }).join("");
       return opts.accordion ? "<div class=\"accordion\">" + html + "</div>" : html;
