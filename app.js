@@ -267,6 +267,38 @@ function appCss() {
     .chart-dock { position: sticky; bottom: 8px; margin-top: 12px; z-index: 4; }
     .photo-picked { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
     .photo-picked img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: #e4e4e8; }
+    #sessionDate {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      height: 46px;
+      margin: 0 0 12px;
+      padding: 0 14px;
+      text-align: left;
+      line-height: 46px;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    #sessionDate::-webkit-date-and-time-value {
+      text-align: left;
+      margin: 0;
+      min-height: 46px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+    #sessionDate::-webkit-datetime-edit,
+    #sessionDate::-webkit-datetime-edit-fields-wrapper {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      width: auto;
+      min-width: 0;
+      padding: 0;
+      text-align: left;
+    }
 `;
 }
 (function () {
@@ -308,10 +340,8 @@ function appCss() {
         if (title)
             title.textContent = titles[pageId] || pack.title;
         var saveIcon = document.getElementById("titleSave");
-        if (saveIcon) {
-            saveIcon.classList.toggle("hidden", pageId !== "log");
+        if (saveIcon)
             saveIcon.setAttribute("aria-label", pack.save);
-        }
     }
     function applyLang() {
         var t = I18N[locale] || I18N.zh;
@@ -341,7 +371,6 @@ function appCss() {
         if (document.getElementById("photoGrid"))
             renderPhotoChart();
         set("loadBtn", t.load);
-        set("saveBtn", t.save);
         set("clearBtn", t.clear);
         var ex = document.getElementById("exercise");
         if (ex)
@@ -2944,7 +2973,6 @@ function appCss() {
         downloadBlob(new Blob([sqlDb.export()], { type: "application/x-sqlite3" }), "workout.sqlite");
         notify(t("saved"));
     }
-    bind("saveBtn", "click", exportData);
     bind("titleSave", "click", exportData);
     bind("importFile", "change", function (e) {
         var input = e.target;

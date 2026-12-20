@@ -36,10 +36,7 @@
       var title = document.getElementById("title");
       if (title) title.textContent = titles[pageId] || pack.title;
       var saveIcon = document.getElementById("titleSave");
-      if (saveIcon) {
-        saveIcon.classList.toggle("hidden", pageId !== "log");
-        saveIcon.setAttribute("aria-label", pack.save);
-      }
+      if (saveIcon) saveIcon.setAttribute("aria-label", pack.save);
     }
     function applyLang() {
       var t = I18N[locale] || I18N.zh;
@@ -65,7 +62,6 @@
       set("chartAdd", t.addSet);
       if (document.getElementById("photoGrid")) renderPhotoChart();
       set("loadBtn", t.load);
-      set("saveBtn", t.save);
       set("clearBtn", t.clear);
       var ex = document.getElementById("exercise");
       if (ex) ex.placeholder = t.phExercise;
@@ -2260,7 +2256,6 @@
       downloadBlob(new Blob([sqlDb.export() as unknown as BlobPart], { type: "application/x-sqlite3" }), "workout.sqlite");
       notify(t("saved"));
     }
-    bind("saveBtn", "click", exportData);
     bind("titleSave", "click", exportData);
     bind("importFile", "change", function (e: UiEvent) {
       var input = e.target;

@@ -1,4 +1,4 @@
-const CACHE = "workout-tracker-web-app-v318";
+const CACHE = "workout-tracker-web-app-v319";
 const DATE_FIX = "<style id=\"date-fix\">#sessionDate{display:block;width:100%;max-width:100%;min-width:0;height:46px;margin:0 0 12px;padding:0 14px;text-align:left;line-height:46px;-webkit-appearance:none;appearance:none}#sessionDate::-webkit-date-and-time-value{text-align:left;margin:0;min-height:46px;width:100%;display:flex;align-items:center;justify-content:flex-start}#sessionDate::-webkit-datetime-edit,#sessionDate::-webkit-datetime-edit-fields-wrapper{display:inline-flex;align-items:center;justify-content:flex-start;width:auto;min-width:0;padding:0;text-align:left}</style>";
 const PRECACHE = [
   "./",
