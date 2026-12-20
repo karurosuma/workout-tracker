@@ -1,4 +1,5 @@
 const CACHE = "workout-tracker-web-app-v318";
+const DATE_FIX = "<style id=\"date-fix\">#sessionDate{display:block;width:100%;max-width:100%;min-width:0;height:46px;margin:0 0 12px;padding:0 14px;text-align:left;line-height:46px;-webkit-appearance:none;appearance:none}#sessionDate::-webkit-date-and-time-value{text-align:left;margin:0;min-height:46px;width:100%;display:flex;align-items:center;justify-content:flex-start}#sessionDate::-webkit-datetime-edit,#sessionDate::-webkit-datetime-edit-fields-wrapper{display:inline-flex;align-items:center;justify-content:flex-start;width:auto;min-width:0;padding:0;text-align:left}</style>";
 const PRECACHE = [
   "./",
   "./index.html",
@@ -111,11 +112,21 @@ self.addEventListener("fetch", function (event) {
   if (shell) {
     event.respondWith(
       fetch(req, { cache: "no-store" }).then(function (res) {
-        if (res && res.ok) {
-          var copy = res.clone();
-          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+        if (!res || !res.ok) return res;
+        if (path.indexOf("sw.js") !== -1) {
+          var swCopy = res.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(req, swCopy); });
+          return res;
         }
-        return res;
+        return res.text().then(function (html) {
+          if (html.indexOf("date-fix") === -1) html = html.replace("</head>", DATE_FIX + "</head>");
+          var headers = new Headers(res.headers);
+          headers.delete("content-length");
+          var out = new Response(html, { status: res.status, statusText: res.statusText, headers: headers });
+          var copy = out.clone();
+          caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+          return out;
+        });
       }).catch(function () {
         return caches.match(req, { ignoreSearch: true }).then(function (cached) {
           return cached || caches.match("./index.html");
